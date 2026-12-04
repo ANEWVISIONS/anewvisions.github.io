@@ -6,9 +6,13 @@
 <title>ANEWVISION · Galaxy Arcade</title>
 <style>
 * { box-sizing: border-box; }
+html, body { width:100%; max-width:100%; overflow-x:hidden; }
+main, section, header, .game-panel, .ide-layout, .ide-files, .ide-editor { min-width:0; max-width:100%; }
+p, h1, h2, h3, h4, td, th, label { overflow-wrap:anywhere; }
+iframe, canvas, img, video { max-width:100%; }
 :root { color-scheme: dark; --panel:#11152b; --line:#514c87; --accent:#8174f2; --text:#e8eaff; --muted:#b7bddc; }
 body { min-height:100vh; margin:0; padding:16px; display:grid; grid-template-columns:minmax(190px,240px) minmax(0,1fr); gap:22px; align-items:start; color:var(--text); background:radial-gradient(ellipse at 70% 0%,#25215e 0,#10112d 42%,#070916 100%); font:16px/1.5 system-ui,sans-serif; }
-@media(max-width:760px){body{display:block;padding:10px}header{position:relative;top:auto;max-height:none;margin-bottom:12px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:44px}main{max-width:none}section{padding:12px}.ide-layout{grid-template-columns:1fr}.ide-files{max-height:180px;overflow:auto}.embedded-window{min-height:280px}.game-panel{padding:10px}#portedStage .pg-grid{gap:2px}} 
+@media(max-width:760px){body{display:block;padding:10px}header{position:relative;top:auto;max-height:none;margin-bottom:12px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:44px}main{max-width:none}section{padding:12px}.ide-layout{grid-template-columns:minmax(0,1fr)}.ide-files{max-height:180px;overflow:auto}.embedded-window{min-height:280px}.game-panel{padding:10px}#portedStage .pg-grid{gap:2px}#portedStage .sol-cols{grid-template-columns:repeat(4,minmax(0,1fr))}table{display:block;max-width:100%;overflow-x:auto}} 
 .news-card{padding:12px;margin:12px 0;border:1px solid #464873;border-radius:9px;background:#141832}.news-card h3{margin-top:0}.news-meta{font-size:.85rem;color:var(--muted)}.book-card{margin:12px 0;padding:12px;border:1px solid #464873;border-radius:9px}.book-info{margin-top:8px}.dev-game{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;border-bottom:1px solid #313558}.dev-game iframe{width:100%;height:60vh;background:#fff;border:1px solid #625f95}input[type=file]{max-width:100%}
 body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5; background-image:radial-gradient(1px 1px at 10% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 77% 26%,#d8d3ff 98%,transparent),radial-gradient(1px 1px at 43% 72%,#fff 98%,transparent),radial-gradient(2px 2px at 88% 82%,#c6d7ff 98%,transparent); background-size:220px 190px,290px 230px,310px 270px,360px 300px; }
 header { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:14px; border:1px solid #6b65a8; border-radius:12px; background:linear-gradient(160deg,#171a3b,#111326); box-shadow:0 12px 36px #0008; }
@@ -67,6 +71,10 @@ tr:nth-child(even) { background:#161a32; }
 #portedStage .pg-toolbar,#portedStage .pg-mobile { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:10px 0; }
 #portedStage .pg-toolbar span { font-weight:700; }
 #portedStage .pg-grid { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); width:min(100%,520px); margin:12px auto; gap:3px; }
+#portedStage #pgBoard, #portedStage .sol-cols, #portedStage .poker-hand { min-width:0; max-width:100%; }
+#portedStage .sol-cols { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+#portedStage .sol-col { min-width:0; overflow-wrap:anywhere; }
+#portedStage .poker-hand { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
 #portedStage .pg-cell { min-width:0; aspect-ratio:1; padding:2px; border:1px solid #6d739c; border-radius:5px; background:#e7eaf0; color:#1d2430; font:700 clamp(.6rem,4vw,1.35rem)/1 system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
 #portedStage .pg-grid .dark { background:#8d624f; } #portedStage .pg-grid .light { background:#e8d9bd; }
 #portedStage .candy-cell { background:#2d4664; } #portedStage .wall { background:#23386c; }
@@ -884,6 +892,96 @@ $('portedTitle').textContent=name;
 if(window.startPortedGame)window.startPortedGame(id);
 };
 });
+
+// Community data uses the existing anonymous Supabase session; local accounts remain browser-specific.
+let cloudNews=[];
+let cloudInbox=[];
+async function communityIdentity(username){
+  await ensureSupabaseSession();
+  const userId=supabaseSession.user.id;
+  const rows=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username&user_id=eq.'+encodeURIComponent(userId));
+  if(rows?.length){
+    if(rows[0].username!==username){
+      await supabaseRequest('/rest/v1/community_profiles?user_id=eq.'+encodeURIComponent(userId),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({username})});
+    }
+  }else{
+    await supabaseRequest('/rest/v1/community_profiles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:userId,username})});
+  }
+  return {id:userId,username};
+}
+async function loadCloudNews(){
+  try{
+    await ensureSupabaseSession();
+    cloudNews=await supabaseRequest('/rest/v1/community_news?select=id,author,title,body,view_mode,created_at&order=created_at.desc')||[];
+    renderCloudNews();
+  }catch(error){$('statusText').textContent='Global news unavailable. Apply supabase.sql in Supabase; local news still works.';}
+}
+function renderCloudNews(){
+  const box=$('homeNews');
+  if(!box)return;
+  box.querySelectorAll('[data-cloud-news]').forEach(node=>node.remove());
+  if(!cloudNews.length)return;
+  const heading=document.createElement('h3');heading.dataset.cloudNews='heading';heading.textContent='Community News';box.append(heading);
+  cloudNews.forEach(post=>{
+    const article=document.createElement('article');article.className='news-card';article.dataset.cloudNews=post.id;
+    const h=document.createElement('h3');h.textContent=post.title;
+    const meta=document.createElement('p');meta.className='news-meta';meta.textContent=`By ${post.author} · ${new Date(post.created_at).toLocaleString()}`;
+    article.append(h,meta);
+    const body=document.createElement('p');body.textContent=post.body;
+    if(post.view_mode){body.classList.add('hidden');const view=document.createElement('button');view.type='button';view.textContent='View';view.onclick=()=>{body.classList.toggle('hidden');view.textContent=body.classList.contains('hidden')?'View':'Hide';};article.append(view);}
+    article.append(body);box.append(article);
+  });
+}
+async function publishCloudNews(title,body,author,viewMode){
+  try{
+    const identity=await communityIdentity(author);
+    await supabaseRequest('/rest/v1/community_news',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({author_id:identity.id,author,title,body,view_mode:viewMode})});
+    await loadCloudNews();
+    $('statusText').textContent='News published globally.';
+  }catch(error){$('statusText').textContent='News saved locally, but global publishing failed: '+error.message;}
+}
+async function loadCloudInbox(){
+  const username=localStorage.getItem('booksForCamSignedIn');
+  if(!username)return;
+  try{
+    const identity=await communityIdentity(username);
+    cloudInbox=await supabaseRequest('/rest/v1/community_messages?select=id,sender_id,recipient_id,sender_name,recipient_name,body,created_at,read_at&recipient_id=eq.'+encodeURIComponent(identity.id)+'&order=created_at.desc')||[];
+    renderCloudInbox(identity.id);
+    const unread=cloudInbox.filter(m=>!m.read_at);
+    if(unread.length){
+      await supabaseRequest('/rest/v1/community_messages?recipient_id=eq.'+encodeURIComponent(identity.id)+'&read_at=is.null',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})});
+      cloudInbox.forEach(m=>{if(!m.read_at)m.read_at=new Date().toISOString();});
+    }
+  }catch(error){$('userMailbox').insertAdjacentHTML('beforeend','<p class="muted">Global messages unavailable. Apply supabase.sql in Supabase.</p>');}
+}
+function renderCloudInbox(userId){
+  const box=$('userMailbox');if(!box)return;
+  box.querySelectorAll('[data-cloud-message]').forEach(node=>node.remove());
+  cloudInbox.forEach(message=>{
+    const item=document.createElement('div');item.className='mail-item'+(message.read_at?'':' unread');item.dataset.cloudMessage=message.id;
+    const meta=document.createElement('div');meta.className='mail-meta';meta.textContent=`From: ${message.sender_name} · ${new Date(message.created_at).toLocaleString()} · Global`;
+    const body=document.createElement('div');body.textContent=message.body;
+    const actions=document.createElement('div');actions.className='mail-actions';
+    const reply=document.createElement('button');reply.type='button';reply.textContent='Reply';reply.onclick=()=>{$('userSendForm').classList.remove('hidden');$('userMsgTo').value=message.sender_name;$('userMsgBody').focus();};
+    const del=document.createElement('button');del.type='button';del.textContent='Delete';del.onclick=async()=>{try{await supabaseRequest('/rest/v1/community_messages?id=eq.'+encodeURIComponent(message.id),{method:'DELETE'});cloudInbox=cloudInbox.filter(m=>m.id!==message.id);renderCloudInbox(userId);}catch(error){$('statusText').textContent='Could not delete global message: '+error.message;}};
+    actions.append(reply,del);item.append(meta,body,actions);box.append(item);
+  });
+}
+async function sendCloudMessage(sender,target,text){
+  try{
+    const identity=await communityIdentity(sender);
+    const profiles=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username&username=ilike.'+encodeURIComponent(target));
+    if(!profiles?.length){$('statusText').textContent='Message stayed local: that person has not created a cloud profile yet.';return;}
+    await supabaseRequest('/rest/v1/community_messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({sender_id:identity.id,recipient_id:profiles[0].user_id,sender_name:sender,recipient_name:profiles[0].username,body:text})});
+    $('statusText').textContent='Message sent globally to '+profiles[0].username+'.';
+  }catch(error){$('statusText').textContent='Message stayed local; global send failed: '+error.message;}
+}
+$('adminNewsForm').addEventListener('submit',()=>setTimeout(()=>{if(admin)void publishCloudNews($('adminNewsTitle').value.trim(),$('adminNewsBody').value.trim(),'ADMIN',$('adminNewsViewMode').checked);},0));
+$('userNewsForm').addEventListener('submit',()=>setTimeout(()=>{const author=localStorage.getItem('booksForCamSignedIn');if(author)void publishCloudNews($('userNewsTitle').value.trim(),$('userNewsBody').value.trim(),author,$('userNewsViewMode').checked);},0));
+$('userSendForm').addEventListener('submit',()=>{const sender=localStorage.getItem('booksForCamSignedIn'),target=$('userMsgTo').value.trim(),text=$('userMsgBody').value.trim();if(sender&&target&&text&&target.toUpperCase()!=='ADMIN')void sendCloudMessage(sender,target,text);});
+$('userPanelBtn').addEventListener('click',()=>{setTimeout(()=>{const name=localStorage.getItem('booksForCamSignedIn');if(name)void loadCloudInbox();},0);});
+void loadCloudNews();
+const activeUser=localStorage.getItem('booksForCamSignedIn');if(activeUser)void communityIdentity(activeUser).catch(()=>{});
 })();
 </script>
 <script>
@@ -978,6 +1076,10 @@ if(window.startPortedGame)window.startPortedGame(id);
 <template id="dinoStandalone"><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px monospace;text-align:center;padding:20px;background:#f7f7f7}canvas{max-width:100%;background:#fff;border-bottom:2px solid #555}</style></head><body><h1>Chrome Dino</h1><p>Space / Up to jump, Down to duck. Tap to jump.</p><canvas id="c" width="800" height="250"></canvas><script>const c=document.querySelector('#c'),x=c.getContext('2d');let y=200,vy=0,obs=[],score=0,over=false,duck=false;function reset(){y=200;vy=0;obs=[];score=0;over=false;requestAnimationFrame(loop)}function jump(){if(over){reset();return}if(y>=200)vy=-12}addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='ArrowDown')duck=true});addEventListener('keyup',e=>{if(e.code==='ArrowDown')duck=false});c.onclick=jump;function loop(){if(over)return;x.clearRect(0,0,800,250);vy+=.6;y=Math.min(200,y+vy);if(y===200)vy=0;if(Math.random()<.018)obs.push({x:800});obs.forEach(o=>o.x-=6);obs=obs.filter(o=>o.x>-30);x.fillStyle='#555';x.fillRect(50,y+(duck?20:0),duck?52:35,duck?24:44);obs.forEach(o=>x.fillRect(o.x,210,20,40));if(obs.some(o=>o.x<82&&o.x+20>50&&y+44>210)){over=true;x.fillText('Game over — press Space to restart',300,120)}score++;x.fillText('Score '+Math.floor(score/10),700,25);requestAnimationFrame(loop)}loop();</script></body></html></template>
 <script>
 (() => {
+  const snakeTemplate = document.getElementById('snakeStandalone');
+  snakeTemplate.innerHTML = snakeTemplate.innerHTML.replace('</style>', 'body{background:radial-gradient(ellipse at top,#263a4a,#111923 70%);color:#e8f2e9}canvas{border:3px solid #7caa89;border-radius:14px;box-shadow:0 12px 40px #0009;background:radial-gradient(#10231c,#06110d)}'+'</style>').replace("function draw(){x.fillStyle='#000';x.fillRect(0,0,400,400);x.fillStyle='#f44';x.fillRect(food.x*size,food.y*size,18,18);x.fillStyle='#3d8';snake.forEach(p=>x.fillRect(p.x*size,p.y*size,18,18));x.fillStyle='white';x.fillText('Score: '+score,8,16);if(over)x.fillText('GAME OVER — press Space',130,200)}", "function draw(){const g=x.createLinearGradient(0,0,400,400);g.addColorStop(0,'#10261d');g.addColorStop(1,'#07110d');x.fillStyle=g;x.fillRect(0,0,400,400);x.strokeStyle='#ffffff0b';for(let n=0;n<=20;n++){x.beginPath();x.moveTo(n*size,0);x.lineTo(n*size,400);x.moveTo(0,n*size);x.lineTo(400,n*size);x.stroke()}x.shadowBlur=16;x.shadowColor='#ff6b6b';x.fillStyle='#ff6b6b';x.beginPath();x.arc(food.x*size+10,food.y*size+10,7,0,Math.PI*2);x.fill();snake.forEach((p,i)=>{x.shadowColor=i?'#37d98b':'#9cffc0';x.shadowBlur=i?8:15;x.fillStyle=i?'#36bd7a':'#a6ffd0';x.beginPath();x.roundRect(p.x*size+2,p.y*size+2,16,16,5);x.fill()});x.shadowBlur=0;x.fillStyle='#eaffef';x.font='bold 17px system-ui';x.fillText('SCORE  '+score,12,25);if(over){x.fillStyle='#000b';x.fillRect(0,0,400,400);x.fillStyle='#fff';x.textAlign='center';x.font='bold 24px system-ui';x.fillText('GAME OVER',200,185);x.font='15px system-ui';x.fillText('Press Space to try again',200,215);x.textAlign='left'}}");
+  const dinoTemplate = document.getElementById('dinoStandalone');
+  dinoTemplate.innerHTML = dinoTemplate.innerHTML.replace('</style>', 'body{background:linear-gradient(#d9f3ff,#f7fbff 70%);color:#223849}canvas{border:2px solid #85abc0;border-radius:14px;box-shadow:0 12px 32px #40657a33;background:linear-gradient(#c8edff,#f8fcff 72%,#e4f3dc)}'+'</style>').replace('loop();</scr'+'ipt>', "loop = function(){if(over)return;x.clearRect(0,0,800,250);const sky=x.createLinearGradient(0,0,0,250);sky.addColorStop(0,'#b9e8ff');sky.addColorStop(.78,'#f5fbff');sky.addColorStop(1,'#dff0d7');x.fillStyle=sky;x.fillRect(0,0,800,250);x.fillStyle='#ffffffaa';[[110,48,28],[350,78,21],[610,42,32]].forEach(([cx,cy,r])=>{x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.arc(cx+r,cy+5,r*.72,0,Math.PI*2);x.fill()});x.fillStyle='#86a776';x.fillRect(0,232,800,18);x.strokeStyle='#63875e';x.lineWidth=2;x.beginPath();x.moveTo(0,232);x.lineTo(800,232);x.stroke();vy+=.6;y=Math.min(200,y+vy);if(y===200)vy=0;if(Math.random()<.018)obs.push({x:800});obs.forEach(o=>o.x-=6);obs=obs.filter(o=>o.x>-40);x.fillStyle='#44844c';obs.forEach(o=>{x.fillRect(o.x+8,205,20,27);x.fillRect(o,216,38,12);x.fillRect(o+2,207,10,19);x.fillRect(o+27,198,9,22);x.fillRect(o+24,198,13,9)});x.fillStyle='#2e6f51';const base=y+(duck?20:0);x.fillRect(50,base+(duck?4:0),duck?52:35,duck?24:44);x.fillRect(77,base-7,duck?17:14,15);x.fillStyle='#fff';x.fillRect(86,base-3,4,4);x.fillStyle='#315b47';x.fillRect(54,base+ (duck?20:34),8,8);x.fillRect(69,base+(duck?20:34),8,8);if(obs.some(o=>o<85&&o+38>50&&y+44>205)){over=true}score++;x.fillStyle='#26465b';x.font='bold 17px system-ui';x.fillText('SCORE  '+Math.floor(score/10),680,30);if(over){x.fillStyle='#163044aa';x.fillRect(0,0,800,250);x.fillStyle='#fff';x.textAlign='center';x.font='bold 25px system-ui';x.fillText('GAME OVER',400,116);x.font='16px system-ui';x.fillText('Press Space or tap to restart',400,145);x.textAlign='left';return}requestAnimationFrame(loop)};loop();</scr'+'ipt>");
   const games = [['snakeStandalone','Snake'],['cookieStandalone','Cookie Clicker'],['dinoStandalone','Chrome Dino']];
   const choices = document.getElementById('gameChoices');
   const panel = document.getElementById('standaloneGamePanel');
