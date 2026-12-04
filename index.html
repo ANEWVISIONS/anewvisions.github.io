@@ -167,6 +167,8 @@ This website is a hands-on milestone documenting what happens when theory meets 
 <p class="notice">Admin data, uploads, and moderation are stored in this browser only. Supabase messaging is not configured without database tables and access policies.</p>
 <h3>Update Requests</h3><div id="updateRequestsInbox" class="mailbox-box"></div>
 <form id="adminNewsForm" class="admin-card"><h3>Publish admin news</h3><input id="adminNewsTitle" placeholder="Title" required><textarea id="adminNewsBody" rows="4" placeholder="News content" required></textarea><label><input id="adminNewsViewMode" type="checkbox"> Show a View button instead of the full post on Home</label><button type="submit">Publish news</button></form>
+<h3>Manage Local News</h3><div id="adminNewsList" class="mailbox-box"></div>
+<p class="muted">Cloud news can be deleted here only when posted by this cloud identity. Deleting other users’ global posts requires a server-side admin role.</p>
 <h3>Manage Books</h3><div id="adminBookList"></div>
 <div class="admin-card"><h3>Dev Panel</h3><p>Upload one HTML game, or a matching HTML, JS, and CSS set. Games are kept in this browser.</p><label>Game name<input id="devGameName" placeholder="Game name"></label><label>Game files<input id="devGameFiles" type="file" accept=".html,.js,.css,text/html,text/javascript,text/css" multiple></label><button id="devUploadGameBtn" type="button">Upload / Update game</button><div id="devGameList"></div><h3>Bug reports and suggestions</h3><div id="devFeedbackInbox" class="mailbox-box"></div></div>
 <p>Local browser views: <strong id="localViews">0</strong></p>
@@ -464,7 +466,7 @@ markMailboxRead('ADMIN');
 renderUpdateRequests();renderAdminBooks();renderDevGames();renderFeedbackInbox();
 }
 renderAdminContributors();
-renderUpdateRequests();renderAdminBooks();renderDevGames();renderFeedbackInbox();
+renderUpdateRequests();renderAdminBooks();renderDevGames();renderFeedbackInbox();renderAdminNews();
 };
 $('adminOpenSendBtn').onclick=()=>{
 $('adminSendForm').classList.toggle('hidden');
@@ -489,8 +491,9 @@ $('adminTools').classList.remove('hidden');
 $('adminGameScores').value=localStorage.getItem('GlobalHighScores')||'{}';
 refreshAdminMailboxes();
 renderAdminContributors();
+renderAdminNews();
 markMailboxRead('ADMIN');
-$('statusText').textContent='Admin signed in. Changes are browser-local.';
+$('statusText').textContent='Admin signed in. Local news can be deleted here; cloud deletions follow Supabase permissions.';
 });
 $('adminSignOutBtn').onclick=()=>{
 admin=false;
@@ -754,7 +757,8 @@ function getNews(){return readStore(newsKey,[]);}
 function renderHomeNews(){const box=$('homeNews');box.replaceChildren();const items=getNews().slice().sort((a,b)=>b.created-a.created);if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='No news yet.';box.append(p);return;}items.forEach(post=>{const article=document.createElement('article');article.className='news-card';const h=document.createElement('h3');h.textContent=post.title;const meta=document.createElement('p');meta.className='news-meta';meta.textContent=`By ${post.author} · ${post.time}`;article.append(h,meta);if(post.viewMode){const view=document.createElement('button');view.textContent='View';view.onclick=()=>openNews(post.id);article.append(view);}else{const body=document.createElement('p');body.textContent=post.body;article.append(body);}if(post.author!=='ADMIN')renderComments(post,article);box.append(article);});}
 function openNews(id){const post=getNews().find(p=>p.id===id);if(!post)return;const box=$('newsViewContent');box.replaceChildren();const h=document.createElement('h2');h.textContent=post.title;const meta=document.createElement('p');meta.className='news-meta';meta.textContent=`By ${post.author} · ${post.time}`;const body=document.createElement('p');body.textContent=post.body;box.append(h,meta,body);if(post.author!=='ADMIN')renderComments(post,box);showPage(post.title,'Viewing news post.','newsViewSection');}
 function renderComments(post,container){const wrap=document.createElement('div');wrap.className='news-comments';const h=document.createElement('h4');h.textContent='Comments';wrap.append(h);(post.comments||[]).forEach(c=>{const p=document.createElement('p');p.textContent=`${c.author}: ${c.text}`;wrap.append(p);});const current=localStorage.getItem('booksForCamSignedIn');if(current){const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.placeholder='Write a comment';input.required=true;const btn=document.createElement('button');btn.textContent='Comment';form.append(input,btn);form.onsubmit=e=>{e.preventDefault();const all=getNews(),target=all.find(x=>x.id===post.id);if(!target)return;target.comments=target.comments||[];target.comments.push({author:current,text:input.value.trim()});writeStore(newsKey,all);renderHomeNews();openNews(post.id);};wrap.append(form);}container.append(wrap);}
-function publishNews(title,body,author,viewMode){const items=getNews();items.push({id:makeId(),title,body,author,viewMode,created:Date.now(),time:new Date().toLocaleString(),comments:[]});writeStore(newsKey,items);renderHomeNews();renderCloudNews();}
+function publishNews(title,body,author,viewMode){const items=getNews();items.push({id:makeId(),title,body,author,viewMode,created:Date.now(),time:new Date().toLocaleString(),comments:[]});writeStore(newsKey,items);renderHomeNews();renderCloudNews();renderAdminNews();}
+function renderAdminNews(){const box=$('adminNewsList');if(!box)return;box.replaceChildren();const items=getNews().slice().sort((a,b)=>b.created-a.created);if(!items.length){box.textContent='No local news posts.';return;}items.forEach(post=>{const row=document.createElement('div');row.className='dev-game';const label=document.createElement('span');label.textContent=`${post.title} · ${post.author}`;const del=document.createElement('button');del.type='button';del.textContent='Delete local post';del.onclick=()=>{writeStore(newsKey,getNews().filter(item=>item.id!==post.id));renderHomeNews();renderAdminNews();$('statusText').textContent='Local news post deleted.';};row.append(label,del);box.append(row);});}
 $('newsBackBtn').onclick=()=>{$('homeBtn').click();};
 $('adminNewsForm').addEventListener('submit',e=>{e.preventDefault();if(!admin)return;const title=$('adminNewsTitle').value.trim(),body=$('adminNewsBody').value.trim(),viewMode=$('adminNewsViewMode').checked;publishNews(title,body,'ADMIN',viewMode);void publishCloudNews(title,body,'ADMIN',viewMode);e.target.reset();$('statusText').textContent='News saved locally; publishing globally…';});
 $('userNewsForm').addEventListener('submit',e=>{e.preventDefault();const author=localStorage.getItem('booksForCamSignedIn');if(!author)return;const title=$('userNewsTitle').value.trim(),body=$('userNewsBody').value.trim(),viewMode=$('userNewsViewMode').checked;publishNews(title,body,author,viewMode);void publishCloudNews(title,body,author,viewMode);e.target.reset();$('statusText').textContent='News saved locally; publishing globally…';});
@@ -936,8 +940,19 @@ function renderCloudNews(){
     article.append(h,meta);
     const body=document.createElement('p');body.textContent=post.body;
     if(post.view_mode){body.classList.add('hidden');const view=document.createElement('button');view.type='button';view.textContent='View';view.onclick=()=>{body.classList.toggle('hidden');view.textContent=body.classList.contains('hidden')?'View':'Hide';};article.append(view);}
-    article.append(body);box.append(article);
+    article.append(body);
+    if(admin){const del=document.createElement('button');del.type='button';del.textContent='Delete cloud post';del.onclick=()=>void deleteCloudNews(post.id);article.append(del);}
+    box.append(article);
   });
+}
+async function deleteCloudNews(id){
+  try{
+    const result=await supabaseRequest('/rest/v1/community_news?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=representation'}});
+    if(!Array.isArray(result)||!result.length)throw new Error('Supabase did not allow this identity to delete that post. Only posts created by this cloud identity can be removed.');
+    cloudNews=cloudNews.filter(post=>post.id!==id);
+    renderCloudNews();
+    $('statusText').textContent='Cloud news post deleted globally.';
+  }catch(error){$('statusText').textContent='Could not delete cloud news: '+error.message;}
 }
 async function publishCloudNews(title,body,author,viewMode){
   try{
