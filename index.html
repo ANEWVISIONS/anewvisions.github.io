@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANEWVISION · Galaxy Arcade</title>
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: dark; --panel:#11152b; --line:#514c87; --accent:#8174f2; --text:#e8eaff; --muted:#b7bddc; }
+body { min-height:100vh; margin:0; padding:16px; display:grid; grid-template-columns:minmax(190px,240px) minmax(0,1fr); gap:22px; align-items:start; color:var(--text); background:radial-gradient(ellipse at 70% 0%,#25215e 0,#10112d 42%,#070916 100%); font:16px/1.5 system-ui,sans-serif; }
+@media(max-width:760px){body{display:block;padding:10px}header{position:relative;top:auto;max-height:none;margin-bottom:12px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:44px}main{max-width:none}section{padding:12px}.ide-layout{grid-template-columns:1fr}.ide-files{max-height:180px;overflow:auto}.embedded-window{min-height:280px}.game-panel{padding:10px}#portedStage .pg-grid{gap:2px}} 
+.news-card{padding:12px;margin:12px 0;border:1px solid #464873;border-radius:9px;background:#141832}.news-card h3{margin-top:0}.news-meta{font-size:.85rem;color:var(--muted)}.book-card{margin:12px 0;padding:12px;border:1px solid #464873;border-radius:9px}.book-info{margin-top:8px}.dev-game{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;border-bottom:1px solid #313558}.dev-game iframe{width:100%;height:60vh;background:#fff;border:1px solid #625f95}input[type=file]{max-width:100%}
+body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5; background-image:radial-gradient(1px 1px at 10% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 77% 26%,#d8d3ff 98%,transparent),radial-gradient(1px 1px at 43% 72%,#fff 98%,transparent),radial-gradient(2px 2px at 88% 82%,#c6d7ff 98%,transparent); background-size:220px 190px,290px 230px,310px 270px,360px 300px; }
+header { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:14px; border:1px solid #6b65a8; border-radius:12px; background:linear-gradient(160deg,#171a3b,#111326); box-shadow:0 12px 36px #0008; }
+header h1 { font-size:1.35rem; line-height:1.25; margin:.2em 0; }
+nav { display:flex; flex-direction:column; gap:5px; margin-top:12px; }
+main { min-width:0; width:100%; max-width:1100px; margin:0 auto; }
+button,.button { display:inline-block; padding:9px 14px; margin:3px 4px 8px 0; border:1px solid #8d83ef; border-radius:7px; color:white; background:linear-gradient(135deg,#6558d3,#3479dc); font:inherit; cursor:pointer; text-decoration:none; }
+button:hover,.button:hover { background:linear-gradient(135deg,#806ff0,#438ce9); }
+button:disabled { opacity:.55; cursor:not-allowed; }
+nav button { width:100%; margin:0; text-align:left; }
+.hidden { display:none!important; }
+section { min-width:0; padding:16px; border:1px solid var(--line); border-radius:12px; background:#10142beF; box-shadow:0 10px 32px #0004; }
+section + section { margin-top:14px; }
+h2,h3 { color:#e7e2ff; }
+a { color:#a9caff; }
+input,textarea,select { color:#f3f2ff; background:#11152b; border:1px solid #625f95; border-radius:7px; font:inherit; padding:9px; }
+input { width:100%; max-width:420px; margin:0 0 9px; }
+textarea { width:100%; }
+.notice { padding:10px 12px; border-left:4px solid #8a78ff; background:#171a38; }
+.muted { color:var(--muted); }
+.search-form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:760px; margin:12px auto; }
+.search-form input { max-width:none; flex:1; min-width:180px; margin:0; }
+.embedded-window { display:block; width:100%; height:min(70vh,720px); min-height:360px; border:1px solid #625f95; border-radius:10px; background:white; }
+#youtubeFrame { width:min(100%,800px); aspect-ratio:16/9; height:auto; border:0; background:#111; }
+#codePreview { height:420px; min-height:280px; }
+.ide-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:14px 0; }
+.ide-toolbar label { display:flex; flex-direction:column; gap:4px; min-width:145px; font-size:.9rem; }
+.ide-toolbar select,.ide-toolbar input { width:100%; max-width:260px; margin:0; }
+.ide-layout { display:grid; grid-template-columns:minmax(145px,210px) minmax(0,1fr); gap:12px; align-items:start; }
+.ide-files { padding:10px; border:1px solid #464873; border-radius:9px; background:#11152b; }
+.ide-files h3 { margin:0 0 8px; }
+#fileList { display:flex; flex-direction:column; gap:5px; }
+#fileList button { margin:0; padding:7px 9px; text-align:left; overflow-wrap:anywhere; background:#202447; border-color:#454b75; }
+#fileList button.active { background:#5146a8; border-color:#a69bff; }
+.ide-editor { min-width:0; }
+#codeEditor { display:block; min-height:340px; resize:vertical; font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; }
+#compilerStatus { min-height:1.5em; }
+#authForms { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+#authForms form,.msg-form,.admin-card { display:flex; flex-direction:column; align-items:stretch; padding:14px; border:1px solid #464873; border-radius:10px; background:#141832; margin:12px 0; }
+#adminSection,#userSection { background:#11152b; }
+.mailbox-box { margin:12px 0; padding:12px; border:1px solid #464873; border-radius:10px; background:#141832; max-height:340px; overflow-y:auto; }
+.mail-item { padding:10px; border-bottom:1px solid #313558; }
+.mail-item:last-child { border-bottom:none; }
+.mail-item.unread { border-left:3px solid #8174f2; background:#1b1f40; }
+.mail-meta { font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+.mail-actions { margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; }
+.mail-actions button { padding:4px 9px; font-size:.82rem; margin:0; }
+.badge { display:inline-block; padding:1px 7px; margin-left:6px; border-radius:999px; background:#e04f5f; color:#fff; font-size:.78rem; font-weight:700; vertical-align:middle; }
+table { width:100%; max-width:600px; border-collapse:collapse; margin:12px 0; }
+th,td { padding:9px 12px; text-align:left; border-bottom:1px solid #414667; }
+th { background:#312b70; }
+tr:nth-child(even) { background:#161a32; }
+.game-panel { margin-top:16px; padding:16px; border:1px solid #514c87; border-radius:10px; background:linear-gradient(145deg,#171a38,#101426); }
+#portedGame { width:100%; }
+#portedStage { width:100%; max-width:720px; margin:0 auto; }
+#portedStage .pg-toolbar,#portedStage .pg-mobile { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:10px 0; }
+#portedStage .pg-toolbar span { font-weight:700; }
+#portedStage .pg-grid { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); width:min(100%,520px); margin:12px auto; gap:3px; }
+#portedStage .pg-cell { min-width:0; aspect-ratio:1; padding:2px; border:1px solid #6d739c; border-radius:5px; background:#e7eaf0; color:#1d2430; font:700 clamp(.6rem,4vw,1.35rem)/1 system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
+#portedStage .pg-grid .dark { background:#8d624f; } #portedStage .pg-grid .light { background:#e8d9bd; }
+#portedStage .candy-cell { background:#2d4664; } #portedStage .wall { background:#23386c; }
+#portedStage .revealed,#portedStage .hit { background:#b9c3ce; } #portedStage .miss { background:#4f7893; }
+#portedStage .sea-cell { background:#307d9d; } #portedStage .block { background:#166ca0; }
+#portedStage .tile-0 { background:#cdc1b1; } #portedStage .tile-2 { background:#eee4da; } #portedStage .tile-4 { background:#ede0c8; }
+#portedStage .tile-8 { background:#f2b179; } #portedStage .tile-16 { background:#f59563; } #portedStage .tile-32 { background:#f67c5f; } #portedStage .tile-64 { background:#f65e3b;color:white; }
+#portedStage .pg-canvas { width:min(100%,520px); height:auto; margin:10px auto; background:#080d24; border-radius:8px; }
+#portedStage .pg-mobile button,#portedStage .pg-toolbar button,#portedStage #pokerDraw,#portedStage [data-stock] { min-width:48px; min-height:44px; padding:8px 12px; border:0; border-radius:7px; color:white; background:#1769d2; font:inherit; touch-action:manipulation; }
+#portedStage .sol-top { display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
+#portedStage .sol-waste,#portedStage .sol-col,#portedStage .playing-card { padding:8px; border:1px solid #625f95; border-radius:7px; background:#1c2142; color:#f3f2ff; }
+#standaloneGameFrame { display:block; width:100%; height:min(75vh,720px); min-height:360px; margin-top:12px; border:1px solid #625f95; border-radius:10px; background:#fff; }
+</style>
+</head>
+<body>
+<header>
+<h1 id="mainh">ANEWVISION</h1>
+<p id="statusText" class="muted" aria-live="polite">Welcome to ANEW VISION.</p>
+<nav>
+<button id="homeBtn" type="button">Home</button>
+<button id="booksBtn" type="button">Library</button>
+<button id="updateBtn" type="button">Update Books</button>
+<button id="contributorsBtn" type="button">Contributor Leaderboard</button>
+<button id="fullscreenBtn" type="button">Fullscreen</button>
+<button id="readmeBtn" type="button">ReadMe</button>
+<button id="miscBtn" type="button">More<span id="navUnreadBadge" class="badge hidden">0</span></button>
+</nav>
+</header>
+<main>
+<section id="homeSection"><h2 id="homeTitle">ANEWVISION</h2><p>A place for books, games, community news, and creative projects.</p><h3>News</h3><div id="homeNews"></div></section>
+<section id="newsViewSection" class="hidden"><button id="newsBackBtn" type="button">← Back</button><div id="newsViewContent"></div></section>
+<section id="miscSection" class="hidden"><h2>Miscellaneous</h2><p>Games, search, videos, and coding tools.</p>
+<button id="gamesBtn" type="button">Play a Game</button><button id="googleBtn" type="button">Google</button><button id="youtubeBtn" type="button">YouTube</button><button id="compilerBtn" type="button">Code Playground</button><button id="userPanelBtn" type="button">User Panel<span id="userUnreadBadge" class="badge hidden">0</span></button><button id="adminPanelBtn" type="button">Admin Panel<span id="adminUnreadBadge" class="badge hidden">0</span></button>
+</section>
+<section id="googleSection" class="hidden"><h2>Google Search</h2><p class="notice">Google may block search pages from being embedded. If it does, the browser will display its frame policy message.</p><form id="googleSearch" class="search-form" action="https://google.com" method="get" target="googleResults"><input name="q" type="search" aria-label="Search Google" placeholder="Search Google…" required><button type="submit">Search</button></form><iframe id="googleResults" name="googleResults" class="embedded-window" title="Google results" referrerpolicy="no-referrer"></iframe></section>
+<section id="youtubeSection" class="hidden"><h2>YouTube</h2><p class="notice">YouTube search embedding may be blocked by YouTube. Individual videos can be embedded below.</p><form id="youtubeSearchForm" class="search-form" action="https://youtube.com" method="get" target="youtubeResults"><input name="search_query" type="search" aria-label="Search YouTube" placeholder="Search YouTube…" required><button type="submit">Search YouTube</button></form><iframe id="youtubeResults" name="youtubeResults" class="embedded-window" title="YouTube search results" referrerpolicy="no-referrer"></iframe><h3>Play a video</h3><form id="youtubeForm"><input id="youtubeInput" type="text" placeholder="Video URL or 11-character ID" aria-label="YouTube video URL"><button type="submit">Load video</button></form><iframe id="youtubeFrame" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></section>
+<section id="compilerSection" class="hidden">
+<h2>Browser Code Playground</h2>
+<p class="notice">Manage a project as multiple files and preview HTML, CSS, and JavaScript. C23, Python, and Java source can be edited here, but this browser-only page has no compilers or language runtimes. Tkinter needs a local Python desktop environment; snippets do not install libraries.</p>
+<div class="ide-toolbar">
+<label>New file language<select id="compilerLanguage"><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="c23">C23</option><option value="python">Python</option><option value="java">Java</option></select></label>
+<label>File name<input id="newFileName" type="text" placeholder="e.g. app.js" autocomplete="off"></label><button id="addFileBtn" type="button">Add file</button><button id="deleteFileBtn" type="button">Delete selected</button>
+<label>Insert example<select id="snippetSelect"><option value="">Choose a snippet…</option><option value="python-tkinter">Python · Tkinter window</option><option value="python-json">Python · JSON</option><option value="java-main">Java · Main class</option><option value="c23-main">C23 · Main program</option></select></label><button id="insertSnippetBtn" type="button">Insert snippet</button>
+</div>
+<div class="ide-layout"><aside class="ide-files"><h3>Project files</h3><div id="fileList"></div></aside><div class="ide-editor"><label for="codeEditor">Selected file</label><textarea id="codeEditor" spellcheck="false" aria-label="Selected project file source"></textarea><button id="runCodeBtn" type="button">Run web preview</button><p id="compilerStatus" class="notice" aria-live="polite"></p><h3>Preview</h3><iframe id="codePreview" class="embedded-window" title="Code preview" sandbox="allow-scripts"></iframe></div></div>
+</section>
+<section id="gamesSection" class="hidden"><h2>Game Arcade</h2><p>Pick a game from the Classic Arcade Collection.</p><button id="gameLeaderboardBtn" type="button" aria-expanded="false">Game Leaderboard</button><div id="gameLeaderboard" class="hidden"><h3>Global High Scores</h3><p class="muted">Scores sync through Supabase when available. Signed-out players use a persistent anonymous ID.</p><p id="gameLeaderboardStatus" class="notice" aria-live="polite">Connecting to the global leaderboard when opened…</p><table><thead><tr><th>Game</th><th>Player</th><th>High score</th></tr></thead><tbody id="gameLeaderboardRows"></tbody></table></div><div id="gameChoices"></div><div id="portedGame" class="game-panel hidden"><h2 id="portedTitle">Classic Game</h2><p id="portedStatus" aria-live="polite"></p><div id="portedStage"></div></div><div id="standaloneGamePanel" class="game-panel hidden"><button id="standaloneBackBtn" type="button">← Back to Games</button><h2 id="standaloneGameTitle"></h2><iframe id="standaloneGameFrame" title="Standalone arcade game" sandbox="allow-scripts"></iframe></div></section>
+<section id="booksSection" class="hidden"><h2>ANEWVISION Book Library</h2><div id="bookList"></div></section>
+<section id="updateSection" class="hidden"><h2>Suggest or Update a Book</h2><p>Requests are sent to the local Admin Panel inbox for review.</p><form id="responseForm"><input type="text" name="title" placeholder="Book title" required><input type="url" name="pdf" placeholder="PDF or book URL" required><input type="number" name="pages" min="0" placeholder="Total number of pages"><input type="number" name="printedPages" min="0" placeholder="Number of printed pages"><textarea name="description" rows="3" placeholder="Short description"></textarea><input type="text" name="name" placeholder="Your name (optional)"><button id="submitBtn" type="submit">Submit book request</button></form><p id="requestStatus" class="notice" aria-live="polite"></p></section>
+<section id="contributorsSection" class="hidden"><h2>Contributor Leaderboard</h2><table><thead><tr><th>Rank</th><th>Contributor</th><th>Score</th></tr></thead><tbody id="scoreRows"></tbody></table></section>
+<section id="readmeSection" class="hidden"><h2>ReadMe</h2><p>
+From Books to Browser: The Story Behind This Website
+
+This project grew from a learning journey powered by programming books. HTML provides the structure, JavaScript adds interactivity, and studying Python, Java, and C built a broader understanding of software development.
+
+This website is a hands-on milestone documenting what happens when theory meets practice. Built with curiosity, late-night reading sessions, and a lot of trial and error.
+</p></section>
+<section id="userSection" class="hidden">
+<h2>User Panel</h2>
+<div class="notice"><strong id="profileDisplayName">Guest</strong><br><span id="profileUsername">Not signed in</span> <button id="copyUsernameBtn" type="button">Copy username</button></div>
+<div id="userFeatures" class="hidden"><form id="displayNameForm"><h3>Display name</h3><input id="displayNameInput" maxlength="40" placeholder="Display name"><button type="submit">Save display name</button></form><h3>Friends</h3><form id="friendForm"><input id="friendUsername" placeholder="Friend's exact username" required><button type="submit">Add friend</button></form><div id="friendsList"></div><button id="deleteAccountBtn" type="button">Delete account</button><form id="userNewsForm" class="msg-form"><h3>Post news</h3><input id="userNewsTitle" placeholder="Title" required><textarea id="userNewsBody" rows="4" placeholder="Your post" required></textarea><label><input id="userNewsViewMode" type="checkbox"> Show a View button instead of the full post on Home</label><button type="submit">Publish news</button></form><button id="feedbackOpenBtn" type="button">Suggestion / Bug Report</button><form id="feedbackForm" class="msg-form hidden"><h3>Send feedback to Dev Panel</h3><input id="feedbackTitle" placeholder="Subject" required><textarea id="feedbackBody" rows="4" placeholder="Suggestion or bug details" required></textarea><button type="submit">Send feedback</button></form></div>
+<p class="notice">Profiles and messages are stored only in this browser. They are not secure accounts and cannot sync between devices.</p>
+<div id="authForms">
+<form id="signInForm"><h3>Sign in</h3><input id="signInName" autocomplete="username" placeholder="Username" required><input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required><button type="submit">Sign in</button></form>
+<form id="signUpForm"><h3>Sign up</h3><input id="signUpName" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username" required><input id="signUpPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Choose a password (8+ characters)" required><button type="submit">Sign up</button></form>
+</div>
+<div id="signedInPanel" class="hidden">
+<p>Signed in as <strong id="signedInName"></strong></p>
+<button id="userOpenSendBtn" type="button">Send Message</button>
+<button id="signOutBtn" type="button">Sign out</button>
+<form id="userSendForm" class="msg-form hidden">
+<h3>Send a Message</h3>
+<input id="userMsgTo" type="text" placeholder="Who (Username or ADMIN)" required>
+<textarea id="userMsgBody" rows="4" placeholder="Write your message..." required></textarea>
+<button type="submit">Send</button>
+</form>
+<h3>Mailbox</h3>
+<div id="userMailbox" class="mailbox-box"><p class="muted">No messages yet.</p></div>
+</div>
+</section>
+<section id="adminSection" class="hidden">
+<h2>Admin Panel</h2>
+<form id="adminLoginForm" class="admin-card">
+<h3>Admin Sign In</h3>
+<input id="adminUsername" autocomplete="username" placeholder="Admin Username" required>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Admin Password" required>
+<button type="submit">Sign in as Admin</button>
+</form>
+<div id="adminTools" class="hidden">
+<p class="notice">Admin data, uploads, and moderation are stored in this browser only. Supabase messaging is not configured without database tables and access policies.</p>
+<h3>Update Requests</h3><div id="updateRequestsInbox" class="mailbox-box"></div>
+<form id="adminNewsForm" class="admin-card"><h3>Publish admin news</h3><input id="adminNewsTitle" placeholder="Title" required><textarea id="adminNewsBody" rows="4" placeholder="News content" required></textarea><label><input id="adminNewsViewMode" type="checkbox"> Show a View button instead of the full post on Home</label><button type="submit">Publish news</button></form>
+<h3>Manage Books</h3><div id="adminBookList"></div>
+<div class="admin-card"><h3>Dev Panel</h3><p>Upload one HTML game, or a matching HTML, JS, and CSS set. Games are kept in this browser.</p><label>Game name<input id="devGameName" placeholder="Game name"></label><label>Game files<input id="devGameFiles" type="file" accept=".html,.js,.css,text/html,text/javascript,text/css" multiple></label><button id="devUploadGameBtn" type="button">Upload / Update game</button><div id="devGameList"></div><h3>Bug reports and suggestions</h3><div id="devFeedbackInbox" class="mailbox-box"></div></div>
+<p>Local browser views: <strong id="localViews">0</strong></p>
+<button id="adminOpenSendBtn" type="button">Send Message</button>
+<button id="adminSignOutBtn" type="button">Admin Sign Out</button>
+<form id="adminSendForm" class="msg-form hidden">
+<h3>Send Message as ADMIN</h3>
+<input id="adminMsgTo" type="text" placeholder="Who (Username)" required>
+<textarea id="adminMsgBody" rows="4" placeholder="Write your message..." required></textarea>
+<button type="submit">Send</button>
+</form>
+<h3>Admin Mailbox (Messages to ADMIN)</h3>
+<div id="adminMailbox" class="mailbox-box"><p class="muted">No messages to ADMIN yet.</p></div>
+<h3>Global Mailbox (All Sent Messages)</h3>
+<div id="globalMailbox" class="mailbox-box"><p class="muted">No messages sent yet.</p></div>
+<form id="adminBookForm" class="admin-card">
+<h3>Add Book</h3>
+<input id="adminBookTitle" placeholder="Book Title" required>
+<input id="adminBookUrl" placeholder="https://example.com" required>
+<button type="submit">Save Book</button>
+</form>
+<form id="adminContributorForm" class="admin-card">
+<h3>Update Contributor</h3>
+<input id="adminContributorName" placeholder="Contributor Name" required>
+<input id="adminContributorScore" type="number" min="0" placeholder="Score" required>
+<button type="submit">Save Contributor</button>
+</form>
+<div class="admin-card">
+<h3>Manage Contributors</h3>
+<div id="adminContributorList"></div>
+</div>
+<div class="admin-card">
+<h3>Game High Scores JSON</h3>
+<p class="muted">This editor changes this browser’s local scores. Global scores are protected by Supabase row-level security; global admin editing needs a secure server-side admin role and must not use the publishable key.</p>
+<textarea id="adminGameScores" rows="5"></textarea>
+<button id="adminSaveGameScoresBtn" type="button">Save Game Scores</button>
+</div>
+</div>
+</section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const sections=['homeSection','newsViewSection','booksSection','updateSection','contributorsSection','miscSection','googleSection','youtubeSection','compilerSection','gamesSection','userSection','adminSection','readmeSection'];
+function showPage(title,status,sectionId){
+sections.forEach(s=>$(s).classList.add('hidden'));
+$(sectionId).classList.remove('hidden');
+$('mainh').textContent=title;
+$('statusText').textContent=status;
+}
+let books=[
+    {title:'Eloquent JavaScript (4th Edition)',href:'https://eloquentjavascript.net/',description:'A modern introduction to JavaScript and programming.',pages:'',printedPages:''},
+    {title:'Introduction to Programming Using Java',href:'https://math.hws.edu/eck/cs124/downloads/javanotes9.pdf',description:'A comprehensive introduction to programming with Java.',pages:'',printedPages:''},
+    {title:'Modern C by Jens Gustedt',href:'https://inria.hal.science/hal-02383654v2/file/modernC.pdf',description:'A detailed guide to modern C programming.',pages:'',printedPages:''},
+    {title:'HTML5 Notes for Professionals',href:'https://github.com/nurfawaiq/ebook-collection/blob/main/HTML%20%26%20CSS/HTML5%20Notes%20For%20Professionals.pdf',description:'Reference notes covering HTML5.',pages:'',printedPages:''}
+];
+try{
+const savedBooks=JSON.parse(localStorage.getItem('booksForCamBookList')||'null');
+if(Array.isArray(savedBooks)&&savedBooks.length)books=savedBooks;
+}catch{}
+let contributors=[{name:'CameronT',score:100}];
+try{
+const savedContrib=JSON.parse(localStorage.getItem('booksForCamContributors')||'null');
+if(Array.isArray(savedContrib)&&savedContrib.length)contributors=savedContrib;
+}catch{}
+$('homeBtn').onclick=()=>{renderHomeNews();showPage('ANEWVISION','Welcome to ANEW VISION.','homeSection');};
+$('booksBtn').onclick=()=>{renderBooks();showPage('ANEWVISION Book Library','Reference library loaded.','booksSection');};
+$('updateBtn').onclick=()=>showPage('Update Books','Suggest a book addition.','updateSection');
+$('contributorsBtn').onclick=()=>{renderRows(contributors);showPage('Contributor Leaderboard','Top contributors.','contributorsSection');};
+$('miscBtn').onclick=()=>showPage('Miscellaneous','Choose a tool or game.','miscSection');
+$('gamesBtn').onclick=()=>showPage('Game Arcade','Select a game to play.','gamesSection');
+$('googleBtn').onclick=()=>showPage('Google Search','Embedded search window.','googleSection');
+$('youtubeBtn').onclick=()=>showPage('YouTube','Search or play videos.','youtubeSection');
+$('compilerBtn').onclick=()=>showPage('Code Playground','Multi-file browser editor.','compilerSection');
+$('readmeBtn').onclick=()=>showPage('ReadMe','About ANEWVISION.','readmeSection');
+$('fullscreenBtn').onclick=()=>{
+if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();
+else document.exitFullscreen?.();
+};
+$('youtubeForm').addEventListener('submit',e=>{
+e.preventDefault();
+const raw=$('youtubeInput').value.trim();
+const match=raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/)||raw.match(/^([A-Za-z0-9_-]{11})$/);
+if(!match){$('statusText').textContent='Enter a valid YouTube URL or 11-character video ID.';return;}
+$('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+match[1];
+});
+function renderBooks(){
+const list=$('bookList');
+list.replaceChildren();
+books.forEach((book,index)=>{
+const card=document.createElement('article');card.className='book-card';
+const title=document.createElement('strong');title.textContent=book.title;
+const info=document.createElement('button');info.type='button';info.textContent='Book Info';
+const details=document.createElement('div');details.className='book-info hidden';
+const link=document.createElement('a');link.href=book.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open PDF / book link';
+const desc=document.createElement('p');desc.textContent=book.description||'No description available.';
+const pages=document.createElement('p');pages.textContent=`Total pages: ${book.pages||'Not specified'} · Printed pages: ${book.printedPages||'Not specified'}`;
+info.onclick=()=>details.classList.toggle('hidden');details.append(link,desc,pages);card.append(title,info,details);list.append(card);
+});
+}
+renderBooks();
+function renderRows(rows){
+const body=$('scoreRows');
+body.replaceChildren();
+rows.sort((a,b)=>Number(b[1]||b.score)-Number(a[1]||a.score)).forEach((row,i)=>{
+const name=Array.isArray(row)?row[0]:row.name;
+const score=Array.isArray(row)?row[1]:row.score;
+const tr=document.createElement('tr');
+[String(i+1),String(name),String(score)].forEach(v=>{
+const td=document.createElement('td');
+td.textContent=v;
+tr.append(td);
+});
+body.append(tr);
+});
+}
+let viewCount=(Number(localStorage.getItem('booksForCamLocalViews'))||0)+1;
+localStorage.setItem('booksForCamLocalViews',String(viewCount));
+let admin=false;
+const msgKey='booksForCamMessages';
+function getMessages(){
+try{
+const data=JSON.parse(localStorage.getItem(msgKey)||'[]');
+return Array.isArray(data)?data:[];
+}catch{return[];}
+}
+function saveMessages(list){
+localStorage.setItem(msgKey,JSON.stringify(list));
+updateUnreadBadges();
+}
+function getAccounts(){
+try{
+return JSON.parse(localStorage.getItem('booksForCamLocalAccounts')||'{}');
+}catch{return{};}
+}
+function updateUnreadBadges(){
+const all=getMessages();
+const current=localStorage.getItem('booksForCamSignedIn');
+const userUnread=current?all.filter(m=>m.to.toLowerCase()===current.toLowerCase()&&!m.read).length:0;
+const adminUnread=all.filter(m=>m.to.toUpperCase()==='ADMIN'&&!m.read).length;
+const totalUnread=userUnread+adminUnread;
+$('userUnreadBadge').textContent=String(userUnread);
+$('userUnreadBadge').classList.toggle('hidden',userUnread===0);
+$('adminUnreadBadge').textContent=String(adminUnread);
+$('adminUnreadBadge').classList.toggle('hidden',adminUnread===0);
+$('navUnreadBadge').textContent=String(totalUnread);
+$('navUnreadBadge').classList.toggle('hidden',totalUnread===0);
+}
+function deleteMessageById(id){
+const filtered=getMessages().filter(m=>m.id!==id);
+saveMessages(filtered);
+refreshUserMailbox();
+refreshAdminMailboxes();
+$('statusText').textContent='Message deleted.';
+}
+function markMailboxRead(recipientName){
+const all=getMessages();
+let changed=false;
+all.forEach(m=>{
+if(m.to.toLowerCase()===recipientName.toLowerCase()&&!m.read){
+m.read=true;
+changed=true;
+}
+});
+if(changed)saveMessages(all);
+}
+function renderMailList(container,list,emptyText,mode){
+container.replaceChildren();
+if(!list.length){
+const p=document.createElement('p');
+p.className='muted';
+p.textContent=emptyText;
+container.append(p);
+return;
+}
+list.slice().reverse().forEach(m=>{
+const item=document.createElement('div');
+item.className='mail-item'+(m.read?'':' unread');
+const meta=document.createElement('div');
+meta.className='mail-meta';
+meta.textContent=(mode==='global'?`From: ${m.from} → To: ${m.to}`:`From: ${m.from}`)+` · ${m.time}`;
+const body=document.createElement('div');
+body.textContent=m.text;
+const actions=document.createElement('div');
+actions.className='mail-actions';
+if(mode==='user'||mode==='admin'){
+const replyBtn=document.createElement('button');
+replyBtn.type='button';
+replyBtn.textContent='Reply';
+replyBtn.onclick=()=>{
+if(mode==='user'){
+$('userSendForm').classList.remove('hidden');
+$('userMsgTo').value=m.from;
+$('userMsgBody').focus();
+}else{
+$('adminSendForm').classList.remove('hidden');
+$('adminMsgTo').value=m.from;
+$('adminMsgBody').focus();
+}
+};
+actions.append(replyBtn);
+}
+const delBtn=document.createElement('button');
+delBtn.type='button';
+delBtn.textContent='Delete';
+delBtn.onclick=()=>deleteMessageById(m.id);
+actions.append(delBtn);
+item.append(meta,body,actions);
+container.append(item);
+});
+}
+function refreshUserMailbox(){
+const current=localStorage.getItem('booksForCamSignedIn');
+if(!current)return;
+const inbox=getMessages().filter(m=>m.to.toLowerCase()===current.toLowerCase());
+renderMailList($('userMailbox'),inbox,'No messages in your mailbox.','user');
+}
+function refreshAdminMailboxes(){
+if(!admin)return;
+const all=getMessages();
+const adminInbox=all.filter(m=>m.to.toUpperCase()==='ADMIN');
+renderMailList($('adminMailbox'),adminInbox,'No messages sent to ADMIN.','admin');
+renderMailList($('globalMailbox'),all,'No messages have been sent yet.','global');
+}
+function sendMessage(senderName,rawRecipient,rawBody){
+const target=rawRecipient.trim();
+const text=rawBody.trim();
+if(!target||!text)return false;
+const targetLower=target.toLowerCase();
+const accounts=getAccounts();
+let resolvedTo=null;
+if(target.toUpperCase()==='ADMIN'){
+resolvedTo='ADMIN';
+}else if(accounts[targetLower]){
+resolvedTo=accounts[targetLower].username;
+}
+if(!resolvedTo){
+$('statusText').textContent='No user found under that name. Please try again.';
+return false;
+}
+const all=getMessages();
+all.push({
+id:String(Date.now())+'_'+Math.random().toString(36).slice(2,7),
+from:senderName,
+to:resolvedTo,
+text:text,
+time:new Date().toLocaleString(),
+read:false
+});
+saveMessages(all);
+$('statusText').textContent='Message sent to '+resolvedTo+'.';
+refreshUserMailbox();
+refreshAdminMailboxes();
+return true;
+}
+$('userPanelBtn').onclick=()=>{
+const current=localStorage.getItem('booksForCamSignedIn');
+showPage('User Panel','Manage your browser profile and mailbox.','userSection');
+$('userFeatures').classList.toggle('hidden',!current);renderProfile();
+if(current){
+refreshUserMailbox();
+markMailboxRead(current);
+}
+};
+$('userOpenSendBtn').onclick=()=>{
+$('userSendForm').classList.toggle('hidden');
+};
+$('userSendForm').addEventListener('submit',e=>{
+e.preventDefault();
+const sender=localStorage.getItem('booksForCamSignedIn');
+if(!sender){
+$('statusText').textContent='Sign in first to send messages.';
+return;
+}
+if(sendMessage(sender,$('userMsgTo').value,$('userMsgBody').value)){
+e.target.reset();
+$('userSendForm').classList.add('hidden');
+}
+});
+$('adminPanelBtn').onclick=()=>{
+showPage('Admin Panel','Admin tools for this browser.','adminSection');
+$('localViews').textContent=viewCount.toLocaleString();
+$('adminTools').classList.toggle('hidden',!admin);
+$('adminLoginForm').classList.toggle('hidden',admin);
+if(admin){
+refreshAdminMailboxes();
+markMailboxRead('ADMIN');
+renderUpdateRequests();renderAdminBooks();renderDevGames();renderFeedbackInbox();
+}
+renderAdminContributors();
+renderUpdateRequests();renderAdminBooks();renderDevGames();renderFeedbackInbox();
+};
+$('adminOpenSendBtn').onclick=()=>{
+$('adminSendForm').classList.toggle('hidden');
+};
+$('adminSendForm').addEventListener('submit',e=>{
+e.preventDefault();
+if(!admin)return;
+if(sendMessage('ADMIN',$('adminMsgTo').value,$('adminMsgBody').value)){
+e.target.reset();
+$('adminSendForm').classList.add('hidden');
+}
+});
+$('adminLoginForm').addEventListener('submit',e=>{
+e.preventDefault();
+if($('adminUsername').value.trim()!=='CameronT'||$('adminPassword').value!=='c22345223456T'){
+$('statusText').textContent='Admin username or password is incorrect.';
+return;
+}
+admin=true;
+$('adminLoginForm').classList.add('hidden');
+$('adminTools').classList.remove('hidden');
+$('adminGameScores').value=localStorage.getItem('GlobalHighScores')||'{}';
+refreshAdminMailboxes();
+renderAdminContributors();
+markMailboxRead('ADMIN');
+$('statusText').textContent='Admin signed in. Changes are browser-local.';
+});
+$('adminSignOutBtn').onclick=()=>{
+admin=false;
+$('adminTools').classList.add('hidden');
+$('adminLoginForm').classList.remove('hidden');
+};
+$('adminBookForm').addEventListener('submit',e=>{
+e.preventDefault();
+if(!admin)return;
+try{
+const url=new URL($('adminBookUrl').value);
+if(!['https:','http:'].includes(url.protocol))throw 0;
+books.push({title:$('adminBookTitle').value.trim(),href:url.href,description:'',pages:'',printedPages:''});
+localStorage.setItem('booksForCamBookList',JSON.stringify(books));
+renderBooks();renderAdminBooks();e.target.reset();
+$('statusText').textContent='Book saved in this browser.';
+}catch{
+$('statusText').textContent='Enter a valid HTTP or HTTPS book URL.';
+}
+});
+$('adminContributorForm').addEventListener('submit',e=>{
+e.preventDefault();
+if(!admin)return;
+const name=$('adminContributorName').value.trim(),score=Number($('adminContributorScore').value);
+if(!name||!Number.isSafeInteger(score)||score<0)return;
+const prior=contributors.find(x=>x.name.toLowerCase()===name.toLowerCase());
+if(prior){
+prior.name=name;
+prior.score=score;
+}else contributors.push({name,score});
+localStorage.setItem('booksForCamContributors',JSON.stringify(contributors));
+e.target.reset();
+renderAdminContributors();
+$('statusText').textContent='Contributor data saved locally.';
+});
+function renderAdminContributors(){
+const box=$('adminContributorList');
+if(!box)return;
+box.replaceChildren();
+if(!contributors.length){
+const p=document.createElement('p');
+p.className='muted';
+p.textContent='No contributors yet.';
+box.append(p);
+return;
+}
+contributors.forEach((c,i)=>{
+const name=Array.isArray(c)?c[0]:c.name;
+const score=Array.isArray(c)?c[1]:c.score;
+const row=document.createElement('div');
+row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #313558;';
+const label=document.createElement('span');
+label.textContent=`${name} (${score})`;
+const btn=document.createElement('button');
+btn.type='button';
+btn.textContent='Delete';
+btn.style.margin='0';
+btn.onclick=()=>{
+contributors.splice(i,1);
+localStorage.setItem('booksForCamContributors',JSON.stringify(contributors));
+renderAdminContributors();
+renderRows(contributors);
+$('statusText').textContent='Deleted '+name+'.';
+};
+row.append(label,btn);
+box.append(row);
+});
+}
+const SUPABASE_URL='https://wlmpceukpkikngyjeihy.supabase.co';
+const SUPABASE_KEY='sb_publishable_ZYoz-5cP6yygzsNNde-c_Q_UwXRxb5R';
+const SUPABASE_SESSION_KEY='anevSupabaseAnonymousSession';
+let supabaseSession=null;
+let globalScoresCache=null;
+try{supabaseSession=JSON.parse(localStorage.getItem(SUPABASE_SESSION_KEY)||'null');}catch{}
+async function supabaseRequest(path,options={},authenticated=true){
+const headers={apikey:SUPABASE_KEY,'Content-Type':'application/json',...(options.headers||{})};
+if(authenticated&&supabaseSession?.access_token)headers.Authorization='Bearer '+supabaseSession.access_token;
+const response=await fetch(SUPABASE_URL+path,{...options,headers});
+const text=await response.text();
+let data=null;try{data=text?JSON.parse(text):null;}catch{data=text;}
+if(!response.ok)throw new Error(data?.message||data?.msg||data?.error_description||`Supabase returned ${response.status}`);
+return data;
+}
+function saveSupabaseSession(session){
+supabaseSession={...session,expires_at:session.expires_at||Math.floor(Date.now()/1000)+(session.expires_in||3600)};
+localStorage.setItem(SUPABASE_SESSION_KEY,JSON.stringify(supabaseSession));
+}
+async function ensureSupabaseSession(){
+if(supabaseSession?.access_token&&Number(supabaseSession.expires_at)>Math.floor(Date.now()/1000)+60)return supabaseSession;
+if(supabaseSession?.refresh_token){
+try{const refreshed=await supabaseRequest('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:supabaseSession.refresh_token})},false);saveSupabaseSession(refreshed);return supabaseSession;}catch{localStorage.removeItem(SUPABASE_SESSION_KEY);supabaseSession=null;}
+}
+const fresh=await supabaseRequest('/auth/v1/signup',{method:'POST',body:JSON.stringify({data:{}})},false);
+if(!fresh?.access_token||!fresh?.user?.id)throw new Error('Anonymous sign-in did not return a session. Check that anonymous sign-ins are enabled.');
+saveSupabaseSession(fresh);
+return supabaseSession;
+}
+async function ensureArcadePlayer(){
+await ensureSupabaseSession();
+const userId=supabaseSession.user.id;
+const rows=await supabaseRequest('/rest/v1/arcade_players?select=player_name&user_id=eq.'+encodeURIComponent(userId));
+if(!rows?.length)throw new Error('No arcade player profile found. Apply the arcade database migration and check its auth.users trigger.');
+return {id:userId,name:rows[0].player_name};
+}
+async function refreshGlobalLeaderboard(){
+const status=$('gameLeaderboardStatus');
+try{
+const player=await ensureArcadePlayer();
+const rows=await supabaseRequest('/rest/v1/arcade_scores?select=game_id,score,user_id&order=score.desc');
+const userIds=[...new Set((rows||[]).map(row=>row.user_id).filter(Boolean))];
+const players=userIds.length?await supabaseRequest('/rest/v1/arcade_players?select=user_id,player_name&user_id=in.('+userIds.join(',')+')'):[];
+const names=new Map((players||[]).map(player=>[player.user_id,player.player_name]));
+const scores={};
+(rows||[]).forEach(row=>{
+const score=Number(row.score)||0;
+if(!scores[row.game_id]||score>scores[row.game_id].score)scores[row.game_id]={score,player:names.get(row.user_id)||'userXXXXX'};
+});
+globalScoresCache=scores;
+renderGameLeaderboard();
+status.textContent='Connected to the global leaderboard as '+player.name+'.';
+}catch(error){status.textContent='Global leaderboard unavailable: '+error.message+' Local scores remain available in this browser.';}
+}
+async function saveGlobalScore(game,score){
+try{
+const player=await ensureArcadePlayer();
+await supabaseRequest('/rest/v1/arcade_scores?on_conflict=game_id%2Cuser_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({game_id:String(game),user_id:player.id,score:Math.floor(score)})});
+await refreshGlobalLeaderboard();
+}catch(error){const status=$('gameLeaderboardStatus');if(status)status.textContent='Could not sync this score: '+error.message+' Check the migration and Supabase policies.';}
+}
+function readGlobalHighScores(){
+try{
+const data=JSON.parse(localStorage.getItem('GlobalHighScores')||'{}');
+return data&&typeof data==='object'&&!Array.isArray(data)?data:{};
+}catch{return{};}
+}
+function guestPlayerName(scores){
+let name=localStorage.getItem('booksForCamGuestPlayer');
+const used=new Set(Object.values(scores).map(entry=>typeof entry==='object'&&entry?String(entry.player||''):''));
+if(!/^user\d{5}$/.test(name||'')||used.has(name)){
+let digits;
+do{
+if(crypto?.getRandomValues){const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);digits=String(bytes[0]%100000).padStart(5,'0');}
+else digits=String(Math.floor(Math.random()*100000)).padStart(5,'0');
+name='user'+digits;
+}while(used.has(name));
+localStorage.setItem('booksForCamGuestPlayer',name);
+}
+return name;
+}
+function renderGameLeaderboard(){
+const body=$('gameLeaderboardRows');
+if(!body)return;
+body.replaceChildren();
+const scores=globalScoresCache||readGlobalHighScores();
+const rows=Object.entries(scores).map(([game,entry])=>{
+if(typeof entry==='number')return {game,player:'—',score:entry};
+if(entry&&typeof entry==='object')return {game,player:String(entry.player||'—'),score:Number(entry.score)||0};
+return null;
+}).filter(Boolean).sort((a,b)=>b.score-a.score);
+if(!rows.length){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=3;cell.textContent='No game scores recorded yet.';row.append(cell);body.append(row);return;}
+rows.forEach(entry=>{const row=document.createElement('tr');[entry.game,entry.player,String(entry.score)].forEach(value=>{const cell=document.createElement('td');cell.textContent=value;row.append(cell);});body.append(row);});
+}
+window.recordArcadeHighScore=(game,score)=>{
+score=Number(score);
+if(!Number.isFinite(score)||score<0)return;
+const scores=readGlobalHighScores(),prior=scores[game];
+const priorScore=typeof prior==='number'?prior:(prior&&Number(prior.score))||0;
+if(score<=priorScore){void saveGlobalScore(game,score);return;}
+const player=localStorage.getItem('booksForCamSignedIn')||guestPlayerName(scores);
+scores[game]={score,player};
+try{localStorage.setItem('GlobalHighScores',JSON.stringify(scores));}catch{}
+void saveGlobalScore(game,score);
+renderGameLeaderboard();
+};
+$('gameLeaderboardBtn').onclick=()=>{
+const panel=$('gameLeaderboard');
+const opening=panel.classList.contains('hidden');
+renderGameLeaderboard();panel.classList.toggle('hidden',!opening);
+$('gameLeaderboardBtn').setAttribute('aria-expanded',String(opening));
+if(opening)void refreshGlobalLeaderboard();
+};
+$('adminSaveGameScoresBtn').onclick=()=>{
+if(!admin)return;
+try{
+const data=JSON.parse($('adminGameScores').value||'{}');
+if(!data||typeof data!=='object'||Array.isArray(data))throw 0;
+Object.entries(data).forEach(([,entry])=>{if(typeof entry==='number')return;if(!entry||typeof entry!=='object'||!Number.isFinite(Number(entry.score))||Number(entry.score)<0)throw 0;});
+localStorage.setItem('GlobalHighScores',JSON.stringify(data));
+renderGameLeaderboard();
+$('statusText').textContent='Game scores saved locally.';
+}catch{
+$('statusText').textContent='Enter valid JSON: scores may be numbers or {"score": 100, "player": "username"} records.';
+}
+};
+$('signUpForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const name=$('signUpName').value.trim(),key=name.toLowerCase(),pw=$('signUpPassword').value;
+let accounts=getAccounts();
+if(name.length<3||name.length>24||key==='cameront'||key==='admin'||accounts[key]){
+$('statusText').textContent=(key==='cameront'||key==='admin')?'That username is reserved.':'Username is invalid or already registered in this browser.';
+return;
+}
+try{
+const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));
+accounts[key]={username:name,passwordHash:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')};
+localStorage.setItem('booksForCamLocalAccounts',JSON.stringify(accounts));
+setSignedIn(name);
+e.target.reset();
+}catch{
+$('statusText').textContent='Secure password hashing is unavailable in this browser.';
+}
+});
+$('signInForm').addEventListener('submit',async e=>{
+e.preventDefault();
+let accounts=getAccounts();
+const key=$('signInName').value.trim().toLowerCase();
+try{
+const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('signInPassword').value));
+const value=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+if(!accounts[key]||accounts[key].passwordHash!==value){
+$('statusText').textContent='Username or password is incorrect.';
+return;
+}
+setSignedIn(accounts[key].username);
+e.target.reset();
+}catch{
+$('statusText').textContent='Sign-in hashing is unavailable in this browser.';
+}
+});
+function setSignedIn(name){
+$('authForms').classList.add('hidden');
+$('signedInPanel').classList.remove('hidden');
+$('signedInName').textContent=name;
+localStorage.setItem('booksForCamSignedIn',name);
+$('userFeatures').classList.remove('hidden');renderProfile();
+refreshUserMailbox();
+updateUnreadBadges();
+}
+$('signOutBtn').onclick=()=>{
+$('authForms').classList.remove('hidden');
+$('signedInPanel').classList.add('hidden');
+$('userSendForm').classList.add('hidden');
+localStorage.removeItem('booksForCamSignedIn');
+updateUnreadBadges();
+};
+const remembered=localStorage.getItem('booksForCamSignedIn');
+if(remembered)setSignedIn(remembered);
+updateUnreadBadges();
+$('responseForm').addEventListener('submit',e=>{
+e.preventDefault();
+const data=Object.fromEntries(new FormData(e.target).entries());
+const requests=readStore('booksForCamUpdateRequests',[]);
+requests.push({id:makeId(),...data,time:new Date().toLocaleString(),status:'pending'});
+writeStore('booksForCamUpdateRequests',requests);e.target.reset();$('requestStatus').textContent='Your request was added to the Admin Panel inbox on this browser.';renderUpdateRequests();
+});
+function readStore(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback;}catch{return fallback;}}
+function writeStore(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{$('statusText').textContent='Browser storage is full; this change could not be saved.';}}
+function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+const newsKey='booksForCamNews';
+function getNews(){return readStore(newsKey,[]);}
+function renderHomeNews(){const box=$('homeNews');box.replaceChildren();const items=getNews().slice().sort((a,b)=>b.created-a.created);if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='No news yet.';box.append(p);return;}items.forEach(post=>{const article=document.createElement('article');article.className='news-card';const h=document.createElement('h3');h.textContent=post.title;const meta=document.createElement('p');meta.className='news-meta';meta.textContent=`By ${post.author} · ${post.time}`;article.append(h,meta);if(post.viewMode){const view=document.createElement('button');view.textContent='View';view.onclick=()=>openNews(post.id);article.append(view);}else{const body=document.createElement('p');body.textContent=post.body;article.append(body);}if(post.author!=='ADMIN')renderComments(post,article);box.append(article);});}
+function openNews(id){const post=getNews().find(p=>p.id===id);if(!post)return;const box=$('newsViewContent');box.replaceChildren();const h=document.createElement('h2');h.textContent=post.title;const meta=document.createElement('p');meta.className='news-meta';meta.textContent=`By ${post.author} · ${post.time}`;const body=document.createElement('p');body.textContent=post.body;box.append(h,meta,body);if(post.author!=='ADMIN')renderComments(post,box);showPage(post.title,'Viewing news post.','newsViewSection');}
+function renderComments(post,container){const wrap=document.createElement('div');wrap.className='news-comments';const h=document.createElement('h4');h.textContent='Comments';wrap.append(h);(post.comments||[]).forEach(c=>{const p=document.createElement('p');p.textContent=`${c.author}: ${c.text}`;wrap.append(p);});const current=localStorage.getItem('booksForCamSignedIn');if(current){const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.placeholder='Write a comment';input.required=true;const btn=document.createElement('button');btn.textContent='Comment';form.append(input,btn);form.onsubmit=e=>{e.preventDefault();const all=getNews(),target=all.find(x=>x.id===post.id);if(!target)return;target.comments=target.comments||[];target.comments.push({author:current,text:input.value.trim()});writeStore(newsKey,all);renderHomeNews();openNews(post.id);};wrap.append(form);}container.append(wrap);}
+function publishNews(title,body,author,viewMode){const items=getNews();items.push({id:makeId(),title,body,author,viewMode,created:Date.now(),time:new Date().toLocaleString(),comments:[]});writeStore(newsKey,items);renderHomeNews();}
+$('newsBackBtn').onclick=()=>{$('homeBtn').click();};
+$('adminNewsForm').addEventListener('submit',e=>{e.preventDefault();if(!admin)return;publishNews($('adminNewsTitle').value.trim(),$('adminNewsBody').value.trim(),'ADMIN',$('adminNewsViewMode').checked);e.target.reset();$('statusText').textContent='Admin news published.';});
+$('userNewsForm').addEventListener('submit',e=>{e.preventDefault();const author=localStorage.getItem('booksForCamSignedIn');if(!author)return;publishNews($('userNewsTitle').value.trim(),$('userNewsBody').value.trim(),author,$('userNewsViewMode').checked);e.target.reset();$('statusText').textContent='Your news was published.';});
+function renderUpdateRequests(){const box=$('updateRequestsInbox');if(!box)return;box.replaceChildren();const list=readStore('booksForCamUpdateRequests',[]).filter(r=>r.status==='pending');if(!list.length){box.textContent='No pending update requests.';return;}list.forEach(req=>{const item=document.createElement('div');item.className='mail-item';const text=document.createElement('p');text.textContent=`${req.title} · ${req.name||'Anonymous'} · ${req.time}\nURL: ${req.pdf}\nPages: ${req.pages||'—'} · Printed: ${req.printedPages||'—'}\n${req.description||''}`;const accept=document.createElement('button');accept.textContent='Accept';accept.onclick=()=>{const existing=books.find(b=>b.title.trim().toLowerCase()===req.title.trim().toLowerCase());if(existing){existing.href=req.pdf;existing.description=req.description||'';existing.pages=req.pages||'';existing.printedPages=req.printedPages||'';}else books.push({title:req.title,href:req.pdf,description:req.description||'',pages:req.pages||'',printedPages:req.printedPages||''});localStorage.setItem('booksForCamBookList',JSON.stringify(books));updateRequestStatus(req.id,'accepted');renderBooks();renderAdminBooks();};const reject=document.createElement('button');reject.textContent='Reject';reject.onclick=()=>{updateRequestStatus(req.id,'rejected');};item.append(text,accept,reject);box.append(item);});}
+function updateRequestStatus(id,status){const list=readStore('booksForCamUpdateRequests',[]);const row=list.find(x=>x.id===id);if(row)row.status=status;writeStore('booksForCamUpdateRequests',list);renderUpdateRequests();}
+function renderAdminBooks(){const box=$('adminBookList');if(!box)return;box.replaceChildren();books.forEach((book,i)=>{const row=document.createElement('div');row.className='dev-game';const label=document.createElement('span');label.textContent=book.title;const del=document.createElement('button');del.textContent='Delete book';del.onclick=()=>{books.splice(i,1);localStorage.setItem('booksForCamBookList',JSON.stringify(books));renderBooks();renderAdminBooks();};row.append(label,del);box.append(row);});}
+$('adminContributorForm').addEventListener('submit',()=>setTimeout(renderHomeNews,0));
+$('feedbackOpenBtn').onclick=()=>$('feedbackForm').classList.toggle('hidden');
+$('feedbackForm').addEventListener('submit',e=>{e.preventDefault();const user=localStorage.getItem('booksForCamSignedIn');if(!user)return;const list=readStore('booksForCamDevFeedback',[]);list.push({id:makeId(),author:user,title:$('feedbackTitle').value.trim(),body:$('feedbackBody').value.trim(),time:new Date().toLocaleString()});writeStore('booksForCamDevFeedback',list);e.target.reset();e.target.classList.add('hidden');$('statusText').textContent='Feedback sent to the Dev Panel inbox on this browser.';});
+function renderFeedbackInbox(){const box=$('devFeedbackInbox');if(!box)return;box.replaceChildren();const list=readStore('booksForCamDevFeedback',[]);if(!list.length){box.textContent='No feedback yet.';return;}list.slice().reverse().forEach(f=>{const p=document.createElement('p');p.className='mail-item';p.textContent=`${f.title} · ${f.author} · ${f.time}\n${f.body}`;box.append(p);});}
+function renderProfile(){const name=localStorage.getItem('booksForCamSignedIn');$('profileUsername').textContent=name?`@${name}`:'Not signed in';const account=name?getAccounts()[name.toLowerCase()]:null;const display=account?.displayName||name||'Guest';$('profileDisplayName').textContent=display;$('displayNameInput').value=account?.displayName||'';renderFriends();}
+$('copyUsernameBtn').onclick=async()=>{const name=localStorage.getItem('booksForCamSignedIn');if(!name)return;try{await navigator.clipboard.writeText(name);$('statusText').textContent='Username copied.';}catch{$('statusText').textContent='Clipboard access unavailable.';}};
+$('displayNameForm').addEventListener('submit',e=>{e.preventDefault();const name=localStorage.getItem('booksForCamSignedIn');if(!name)return;const accounts=getAccounts(),account=accounts[name.toLowerCase()];if(account){account.displayName=$('displayNameInput').value.trim();writeStore('booksForCamLocalAccounts',accounts);renderProfile();}});
+function renderFriends(){const box=$('friendsList');if(!box)return;box.replaceChildren();const user=localStorage.getItem('booksForCamSignedIn');if(!user)return;const friends=readStore(`booksForCamFriends:${user.toLowerCase()}`,[]);if(!friends.length){box.textContent='No friends added yet.';return;}friends.forEach(username=>{const p=document.createElement('p');p.textContent='@'+username;box.append(p);});}
+$('friendForm').addEventListener('submit',e=>{e.preventDefault();const user=localStorage.getItem('booksForCamSignedIn'),target=$('friendUsername').value.trim();if(!user||!target)return;const accounts=getAccounts();if(target.toLowerCase()===user.toLowerCase()||!accounts[target.toLowerCase()]){$('statusText').textContent='Enter a registered username (not a display name).';return;}const key=`booksForCamFriends:${user.toLowerCase()}`,friends=readStore(key,[]);if(!friends.some(x=>x.toLowerCase()===target.toLowerCase()))friends.push(accounts[target.toLowerCase()].username);writeStore(key,friends);e.target.reset();renderFriends();});
+$('deleteAccountBtn').onclick=()=>{const user=localStorage.getItem('booksForCamSignedIn');if(!user||!confirm('Delete this browser-local account and sign out?'))return;const accounts=getAccounts();delete accounts[user.toLowerCase()];writeStore('booksForCamLocalAccounts',accounts);localStorage.removeItem('booksForCamSignedIn');$('authForms').classList.remove('hidden');$('signedInPanel').classList.add('hidden');$('userFeatures').classList.add('hidden');updateUnreadBadges();$('statusText').textContent='Account deleted from this browser.';};
+const devGamesKey='booksForCamUploadedGames';
+function renderDevGames(){const box=$('devGameList');if(!box)return;box.replaceChildren();const games=readStore(devGamesKey,[]);if(!games.length){box.textContent='No uploaded games.';return;}games.forEach((g,i)=>{const row=document.createElement('div');row.className='dev-game';const label=document.createElement('span');label.textContent=g.name;const play=document.createElement('button');play.textContent='Play';play.onclick=()=>{const panel=$('uploadedGameView');if(!panel){const p=document.createElement('section');p.id='uploadedGameView';p.className='game-panel';p.innerHTML='<button type="button" id="closeUploadedGame">← Back to Games</button><div id="uploadedGameFrame"></div>';$('gamesSection').append(p);$('closeUploadedGame').onclick=()=>p.classList.add('hidden');}const p=$('uploadedGameView');p.classList.remove('hidden');$('uploadedGameFrame').replaceChildren();const frame=document.createElement('iframe');frame.title=g.name;frame.sandbox='allow-scripts';frame.srcdoc=g.html;$('uploadedGameFrame').append(frame);showPage(g.name,'Uploaded game.','gamesSection');};const del=document.createElement('button');del.textContent='Delete';del.onclick=()=>{games.splice(i,1);writeStore(devGamesKey,games);renderDevGames();renderUploadedGameChoices();};row.append(label,play,del);box.append(row);});renderUploadedGameChoices();}
+function renderUploadedGameChoices(){const box=$('gameChoices');if(!box)return;box.querySelectorAll('[data-uploaded-game]').forEach(b=>b.remove());readStore(devGamesKey,[]).forEach(g=>{const b=document.createElement('button');b.dataset.uploadedGame=g.id;b.textContent=g.name;b.onclick=()=>{const game=readStore(devGamesKey,[]).find(x=>x.id===g.id);if(!game)return;let view=$('uploadedGameView');if(!view){view=document.createElement('section');view.id='uploadedGameView';view.className='game-panel';view.innerHTML='<button type="button" id="closeUploadedGame">← Back to Games</button><div id="uploadedGameFrame"></div>';$('gamesSection').append(view);$('closeUploadedGame').onclick=()=>view.classList.add('hidden');}view.classList.remove('hidden');const frame=document.createElement('iframe');frame.title=game.name;frame.sandbox='allow-scripts';frame.srcdoc=game.html;$('uploadedGameFrame').replaceChildren(frame);showPage(game.name,'Uploaded game.','gamesSection');};box.append(b);});}
+$('devUploadGameBtn').onclick=async()=>{if(!admin)return;const chosen=Array.from($('devGameFiles').files||[]),name=$('devGameName').value.trim();if(!name||!chosen.length){$('statusText').textContent='Enter a game name and choose game files.';return;}if(chosen.some(f=>!f.name.toLowerCase().endsWith('.html')&&!f.name.toLowerCase().endsWith('.js')&&!f.name.toLowerCase().endsWith('.css'))){$('statusText').textContent='Only HTML, JS, and CSS files are supported.';return;}const htmlFile=chosen.find(f=>f.name.toLowerCase().endsWith('.html'));if(!htmlFile||chosen.filter(f=>f.name.toLowerCase().endsWith('.html')).length!==1){$('statusText').textContent='Choose one HTML file and optionally one JS and one CSS file.';return;}let html=await htmlFile.text();const cssFile=chosen.find(f=>f.name.toLowerCase().endsWith('.css')),jsFile=chosen.find(f=>f.name.toLowerCase().endsWith('.js'));if(chosen.filter(f=>f.name.toLowerCase().endsWith('.css')).length>1||chosen.filter(f=>f.name.toLowerCase().endsWith('.js')).length>1){$('statusText').textContent='Upload at most one CSS and one JS file.';return;}if(cssFile){const css=await cssFile.text(),tag='<style>\\n'+css+'\\n</style>';html=/<\/head>/i.test(html)?html.replace(/<\/head>/i,tag+'</head>'):tag+html;}if(jsFile){const js=await jsFile.text(),tag='<scr'+'ipt>\\n'+js+'\\n</scr'+'ipt>';html=/<\/body>/i.test(html)?html.replace(/<\/body>/i,tag+'</body>'):html+tag;}const games=readStore(devGamesKey,[]),existing=games.find(g=>g.name.toLowerCase()===name.toLowerCase());if(existing)existing.html=html;else games.push({id:makeId(),name,html});writeStore(devGamesKey,games);$('devGameName').value='';$('devGameFiles').value='';renderDevGames();$('statusText').textContent='Game uploaded or updated in this browser.';};
+renderHomeNews();renderBooks();renderAdminBooks();renderUpdateRequests();renderDevGames();renderFeedbackInbox();renderGameLeaderboard();
+const filesKey='booksForCamIDEFiles';
+const defaults=[{name:'index.html',language:'html',content:'<!doctype html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>My project</title>\n</head>\n<body>\n  <h1>Hello, world!</h1>\n  <p>Edit the project files, then run the preview.</p>\n</body>\n</html>'},{name:'style.css',language:'css',content:'body { font-family: system-ui, sans-serif; padding: 2rem; color: #202734; }\nh1 { color: #1769d2; }'},{name:'app.js',language:'javascript',content:"document.querySelector('h1')?.addEventListener('click', () => {\n  document.querySelector('h1').textContent = 'It works!';\n});"}];
+let files=defaults;
+try{
+const saved=JSON.parse(localStorage.getItem(filesKey)||'null');
+if(Array.isArray(saved)&&saved.length&&saved.every(f=>f&&typeof f.name==='string'&&typeof f.content==='string'))files=saved;
+}catch{}
+let active=0;
+const snippets={'python-tkinter':'import tkinter as tk\n\nroot = tk.Tk()\nroot.title("Hello from Tkinter")\ntk.Label(root, text="Tkinter needs a local Python desktop runtime.").pack(padx=20, pady=20)\nroot.mainloop()\n','python-json':'import json\n\ndata = {"message": "Hello, world!"}\nprint(json.dumps(data, indent=2))\n','java-main':'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n','c23-main':'#include <stdio.h>\n\nint main(void) {\n    puts("Hello, world!");\n    return 0;\n}\n'};
+function persistFiles(){
+files[active].content=$('codeEditor').value;
+try{
+localStorage.setItem(filesKey,JSON.stringify(files));
+}catch{
+$('compilerStatus').textContent='Browser storage is full; edits remain only for this session.';
+}
+}
+function paintFiles(){
+const list=$('fileList');
+list.replaceChildren();
+files.forEach((file,i)=>{
+const b=document.createElement('button');
+b.type='button';
+b.textContent=file.name;
+b.classList.toggle('active',i===active);
+b.setAttribute('aria-pressed',String(i===active));
+b.onclick=()=>{
+persistFiles();
+active=i;
+paintFiles();
+};
+list.append(b);
+});
+$('codeEditor').value=files[active].content;
+}
+$('codeEditor').addEventListener('input',persistFiles);
+$('addFileBtn').onclick=()=>{
+persistFiles();
+const lang=$('compilerLanguage').value,ext={html:'.html',css:'.css',javascript:'.js',c23:'.c',python:'.py',java:'.java'},fallback={html:'page.html',css:'style.css',javascript:'app.js',c23:'main.c',python:'main.py',java:'Main.java'};
+let name=$('newFileName').value.trim()||fallback[lang];
+if(!/^[\w.-]+$/.test(name)){
+$('compilerStatus').textContent='Use a file name without spaces or folders.';
+return;
+}
+if(!name.includes('.'))name+=ext[lang];
+if(files.some(f=>f.name.toLowerCase()===name.toLowerCase())){
+$('compilerStatus').textContent='That file already exists.';
+return;
+}
+const starter={html:'<!doctype html>\n<html><head><meta charset="utf-8"><title>New page</title></head><body>\n  <h1>New page</h1>\n</body></html>',css:'\n',javascript:'\n',c23:'#include <stdio.h>\n\nint main(void) {\n    return 0;\n}\n',python:'\n',java:'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n'};
+files.push({name,language:lang,content:starter[lang]});
+active=files.length-1;
+$('newFileName').value='';
+paintFiles();
+persistFiles();
+$('compilerStatus').textContent='Added '+name+'.';
+};
+$('deleteFileBtn').onclick=()=>{
+if(files.length<2){
+$('compilerStatus').textContent='Keep at least one project file.';
+return;
+}
+files.splice(active,1);
+active=Math.min(active,files.length-1);
+paintFiles();
+persistFiles();
+$('compilerStatus').textContent='Selected file deleted.';
+};
+$('insertSnippetBtn').onclick=()=>{
+const value=snippets[$('snippetSelect').value];
+if(!value){
+$('compilerStatus').textContent='Choose a snippet first.';
+return;
+}
+const editor=$('codeEditor');
+editor.setRangeText(value,editor.selectionStart,editor.selectionEnd,'end');
+persistFiles();
+$('compilerStatus').textContent='Source snippet inserted; no runtime or library was installed.';
+$('snippetSelect').value='';
+};
+$('snippetSelect').onchange=()=>{
+const lang={'python-tkinter':'python','python-json':'python','java-main':'java','c23-main':'c23'}[$('snippetSelect').value];
+if(lang)$('compilerLanguage').value=lang;
+};
+$('runCodeBtn').onclick=()=>{
+persistFiles();
+const html=files.find(f=>f.language==='html'||f.name.toLowerCase().endsWith('.html'));
+if(!html){
+$('compilerStatus').textContent='Add an HTML file to run a browser preview. C23, Python, and Java need runtimes not available in this page.';
+return;
+}
+const css=files.filter(f=>f.language==='css'||f.name.toLowerCase().endsWith('.css')).map(f=>f.content).join('\n'),js=files.filter(f=>f.language==='javascript'||f.name.toLowerCase().endsWith('.js')).map(f=>f.content).join('\n');
+let result=html.content;
+if(css){
+const tag='<style>\n'+css+'\n</style>';
+result=/<\/head>/i.test(result)?result.replace(/<\/head>/i,tag+'</head>'):tag+result;
+}
+if(js){
+const tag='<scr'+'ipt>\n'+js+'\n</scr'+'ipt>';
+result=/<\/body>/i.test(result)?result.replace(/<\/body>/i,tag+'</body>'):result+tag;
+}
+$('codePreview').srcdoc=result;
+$('compilerStatus').textContent='Preview refreshed from '+html.name+' with the project CSS and JavaScript files. Other languages are not executed.';
+};
+paintFiles();
+$('compilerStatus').textContent='Edits save in this browser. Run the web preview to see HTML, CSS, and JavaScript.';
+$('runCodeBtn').click();
+const gameNames=[['candy','Candy Crush'],['pacman','Pac-Man'],['chess','Chess'],['solitaire','Solitaire'],['mines','Minesweeper'],['checkers','Checkers'],['battleship','Battleship'],['poker','Poker'],['invaders','Space Invaders'],['tetris','Tetris'],['pong','Ping Pong'],['2048','2048']];
+gameNames.forEach(([id,name])=>{
+const b=document.createElement('button');
+b.type='button';
+b.dataset.game=id;
+b.textContent=name;
+$('gameChoices').append(b);
+b.onclick=()=>{
+sections.forEach(s=>$(s).classList.add('hidden'));
+$('gamesSection').classList.remove('hidden');
+$('portedGame').classList.remove('hidden');
+$('mainh').textContent=name;
+$('portedTitle').textContent=name;
+if(window.startPortedGame)window.startPortedGame(id);
+};
+});
+})();
+</script>
+<script>
+(() => {
+  const stage = document.getElementById('portedStage');
+  const title = document.getElementById('portedTitle');
+  const status = document.getElementById('portedStatus');
+  let game = '';
+  let state = null;
+  let timer = 0;
+  const colors = ['🍒', '🍋', '🍇', '🍊', '🫐', '🍏'];
+  const $ = (selector, root = stage) => root.querySelector(selector);
+  const rand = n => Math.floor(Math.random() * n);
+  const setStatus = text => { status.textContent = text; };
+  const grid = (rows, cols, cell, className = 'pg-grid') => `<div class="${className}" style="--cols:${cols}">${Array.from({ length: rows * cols }, (_, i) => cell(i)).join('')}</div>`;
+  const buttonCell = (label, index, extra = '') => `<button type="button" class="pg-cell ${extra}" data-cell="${index}">${label}</button>`;
+  function draw() {
+    if (!state || !stage) return;
+    if (game === 'candy') drawCandy(); else if (game === 'pacman') drawPacman(); else if (game === 'chess') drawChess(); else if (game === 'solitaire') drawSolitaire(); else if (game === 'mines') drawMines(); else if (game === 'checkers') drawCheckers(); else if (game === 'battleship') drawBattleship(); else if (game === 'poker') drawPoker(); else if (game === 'invaders') drawInvaders(); else if (game === 'tetris') drawTetris(); else if (game === 'pong') drawPong(); else if (game === '2048') draw2048();
+  }
+  function start(name) {
+    stop(); game = name;
+    const names = { candy:'Candy Crush', pacman:'Pac-Man', chess:'Chess', solitaire:'Solitaire', mines:'Minesweeper', checkers:'Checkers', battleship:'Battleship', poker:'Poker', invaders:'Space Invaders', tetris:'Tetris', pong:'Ping Pong', '2048':'2048' };
+    title.textContent = names[name] || 'Game';
+    stage.innerHTML = '<div class="pg-toolbar"><button type="button" data-action="restart">New game</button><span id="pgInfo"></span></div><div id="pgBoard"></div><div class="pg-mobile" id="pgMobile"></div>';
+    if (name === 'candy') initCandy(); if (name === 'pacman') initPacman(); if (name === 'chess') initChess(); if (name === 'solitaire') initSolitaire(); if (name === 'mines') initMines(); if (name === 'checkers') initCheckers(); if (name === 'battleship') initBattleship(); if (name === 'poker') initPoker(); if (name === 'invaders') initInvaders(); if (name === 'tetris') initTetris(); if (name === 'pong') initPong(); if (name === '2048') init2048(); draw();
+  }
+  function stop() { clearInterval(timer); timer = 0; state = null; }
+  function restart() { if (game) start(game); }
+  stage.addEventListener('click', event => { if (event.target.closest('[data-action="restart"]')) { restart(); return; } const cell = event.target.closest('[data-cell]'); if (cell && state) handleCell(Number(cell.dataset.cell), cell, event); const keyButton = event.target.closest('[data-key]'); if (keyButton) handleKey(keyButton.dataset.key); if (event.target.closest('[data-stock]')) drawStock(); });
+  stage.addEventListener('contextmenu', event => { const cell = event.target.closest('[data-cell]'); if (game === 'mines' && cell) { event.preventDefault(); toggleFlag(Number(cell.dataset.cell)); } });
+  window.addEventListener('keydown', event => { if (!game || document.getElementById('portedGame')?.classList.contains('hidden')) return; const key = event.key.toLowerCase(); if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key) && ['pacman','tetris','pong','2048','invaders'].includes(game)) event.preventDefault(); handleKey(key); });
+  function handleCell(index) { if (game === 'candy') candyClick(index); else if (game === 'chess') chessClick(index); else if (game === 'solitaire') solitaireClick(index); else if (game === 'mines') revealMine(index); else if (game === 'checkers') checkersClick(index); else if (game === 'battleship') fireAt(index); else if (game === 'poker') pokerClick(index); }
+  function initCandy() { state = { board:Array.from({length:64},()=>rand(6)), selected:null, score:0 }; setStatus('Swap adjacent candies to match three.'); }
+  function drawCandy() { $('#pgInfo').textContent=`Score: ${state.score}`; $('#pgBoard').innerHTML=grid(8,8,i=>buttonCell(colors[state.board[i]],i,'candy-cell')); }
+  function candyClick(i) { if(state.selected===null){state.selected=i;draw();return;}const a=state.selected,adjacent=Math.abs(a-i)===8||(Math.floor(a/8)===Math.floor(i/8)&&Math.abs(a-i)===1);if(adjacent){[state.board[a],state.board[i]]=[state.board[i],state.board[a]];const matched=new Set();for(let p=0;p<64;p++){const x=p%8,y=Math.floor(p/8),v=state.board[p];if(x<6&&v===state.board[p+1]&&v===state.board[p+2]){matched.add(p);matched.add(p+1);matched.add(p+2);}if(y<6&&v===state.board[p+8]&&v===state.board[p+16]){matched.add(p);matched.add(p+8);matched.add(p+16);}}if(matched.size){matched.forEach(p=>state.board[p]=null);state.score+=matched.size*10;window.recordArcadeHighScore?.('Candy Crush',state.score);for(let c=0;c<8;c++){let vals=[];for(let r=7;r>=0;r--)if(state.board[r*8+c]!==null)vals.push(state.board[r*8+c]);while(vals.length<8)vals.push(rand(6));for(let r=7;r>=0;r--)state.board[r*8+c]=vals[7-r];}setStatus(`Nice match! +${matched.size*10} points.`);}else[state.board[a],state.board[i]]=[state.board[i],state.board[a]];}state.selected=null;draw();}
+  const mazeRows=['###########','#.........#','#.###.#...#','#...#.#.#.#','###.#...#.#','#...###...#','#.#.....#.#','#.#.###.#.#','#...#.....#','#.........#','###########'];
+  function initPacman(){state={map:mazeRows.map(r=>r.split('')),x:1,y:1,ghost:{x:9,y:9},score:0,over:false,steps:0};state.map[1][1]=' ';setStatus('Use arrow keys or touch arrows to collect every dot.');}
+  function drawPacman(){$('#pgInfo').textContent=`Pellets: ${state.score}`;$('#pgBoard').innerHTML=grid(11,11,i=>{const r=Math.floor(i/11),c=i%11,v=state.map[r][c],icon=r===state.y&&c===state.x?'😋':r===state.ghost.y&&c===state.ghost.x?'👻':v==='#'?'':'·';return buttonCell(icon,i,v==='#'?'wall':'maze-cell');});$('#pgMobile').innerHTML='<button data-key="arrowup">▲</button><button data-key="arrowleft">◀</button><button data-key="arrowdown">▼</button><button data-key="arrowright">▶</button>';}
+  function pacMove(key){if(state.over)return;const d={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[key];if(!d)return;const x=state.x+d[0],y=state.y+d[1];if(state.map[y]?.[x]&&state.map[y][x]!=='#'){state.x=x;state.y=y;if(state.map[y][x]==='.'){state.score++;state.map[y][x]=' ';}state.steps++;if(state.steps%3===0){const dirs=[[1,0],[-1,0],[0,1],[0,-1]].sort(()=>Math.random()-.5);for(const[dx,dy]of dirs)if(state.map[state.ghost.y+dy]?.[state.ghost.x+dx]&&state.map[state.ghost.y+dy][state.ghost.x+dx]!=='#'){state.ghost.x+=dx;state.ghost.y+=dy;break;}}if(state.x===state.ghost.x&&state.y===state.ghost.y){state.over=true;setStatus('Caught by the ghost! Start a new game.');window.recordArcadeHighScore?.('Pac-Man',state.score);}else if(state.map.every(r=>r=>r!=='.')){state.over=true;setStatus('Maze cleared!');window.recordArcadeHighScore?.('Pac-Man',state.score);}}draw();}
+  const chessBack=['♜','♞','♝','♛','♚','♝','♞','♜'];
+  function initChess(){const b=Array(64).fill('');for(let c=0;c<8;c++){b[c]=chessBack[c].toLowerCase();b[8+c]='p';b[48+c]='P';b[56+c]=chessBack[c];}state={b,turn:'w',selected:null};setStatus('White moves first. Select a piece, then its destination.');}
+  function chessSide(p){return p&&p===p.toUpperCase()?'w':p?'b':'';}
+  function drawChess(){$('#pgInfo').textContent=state.turn==='w'?'White to move':'Black to move';$('#pgBoard').innerHTML=grid(8,8,i=>buttonCell(state.b[i],i,(Math.floor(i/8)+i%8)%2?'dark':'light'));}
+  function chessClick(i){const p=state.b[i];if(state.selected===null){if(p&&chessSide(p)===state.turn)state.selected=i;}else{const from=state.selected,pc=state.b[from];if(i!==from&&chessSide(p)!==state.turn&&basicChessMove(pc,from,i)){state.b[i]=pc;state.b[from]='';if(pc==='P'&&i<8)state.b[i]='Q';if(pc==='p'&&i>55)state.b[i]='q';state.turn=state.turn==='w'?'b':'w';}state.selected=null;}draw();}
+  function basicChessMove(p,a,b){const ar=a>>3,ac=a%8,br=b>>3,bc=b%8,dr=br-ar,dc=bc-ac,k=p.toLowerCase();if(k==='p'){const dir=p==='P'?-1:1;if(dc===0&&state.b[b]==='')return dr===dir||(ar===(p==='P'?6:1)&&dr===2*dir&&state.b[a+8*dir]==='');return Math.abs(dc)===1&&dr===dir&&state.b[b]!=='';}if(k==='n')return Math.abs(dr)*Math.abs(dc)===2;if(k==='k')return Math.max(Math.abs(dr),Math.abs(dc))===1;const straight=dr===0||dc===0,diag=Math.abs(dr)===Math.abs(dc);if((k==='r'&&!straight)||(k==='b'&&!diag)||(k==='q'&&!straight&&!diag))return false;const sr=Math.sign(dr),sc=Math.sign(dc);let r=ar+sr,c=ac+sc;while(r!==br||c!==bc){if(state.b[r*8+c])return false;r+=sr;c+=sc;}return true;}
+  const suits=['♠','♥','♦','♣'];
+  function initSolitaire(){const deck=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)deck.push({s,r,up:false});deck.sort(()=>Math.random()-.5);const cols=Array.from({length:7},()=>[]);let n=0;for(let c=0;c<7;c++)for(let j=0;j<=c;j++){const card=deck[n++];card.up=j===c;cols[c].push(card);}state={cols,stock:deck.slice(n),waste:[],selected:null,moves:0};setStatus('Draw cards, then build descending alternating-color columns.');}
+  const rankName=r=>r===1?'A':r===11?'J':r===12?'Q':r===13?'K':r;
+  function drawSolitaire(){const cols=state.cols;$('#pgInfo').textContent=`Stock ${state.stock.length} · Moves ${state.moves}`;let out='<div class="sol-top"><button data-stock>Draw stock</button><span class="sol-waste">'+(state.waste.length?rankName(state.waste.at(-1).r)+suits[state.waste.at(-1).s]:'Waste')+'</span></div><div class="sol-cols">';cols.forEach((col,c)=>{out+=`<button class="sol-col" data-cell="${c}">`+(col.length?col.map((card,j)=>`<span class="sol-card ${card.up?'up':''} ${state.selected&&state.selected.c===c&&state.selected.i===j?'chosen':''}" data-card="${c},${j}">${card.up?rankName(card.r)+suits[card.s]:'▧'}</span>`).join(''):'Empty')+'</button>';});$('#pgBoard').innerHTML=out+'</div>';}
+  function drawStock(){if(game!=='solitaire')return;if(state.stock.length){const c=state.stock.pop();c.up=true;state.waste.push(c);}else if(state.waste.length)state.stock=state.waste.splice(0).reverse().map(c=>({...c,up:false}));state.moves++;draw();}
+  function solitaireClick(i,el){const cardEl=el.closest('[data-card]');if(cardEl){const[c,j]=cardEl.dataset.card.split(',').map(Number);if(!state.selected){if(state.cols[c][j].up)state.selected={c,i:j};}else{const src=state.selected,card=state.cols[src.c][src.i],dest=state.cols[c],top=dest.at(-1);if(c!==src.c&&((!top&&card.r===13)||(top&&top.up&&((top.s%2)!==(card.s%2))&&top.r===card.r+1))){const moved=state.cols[src.c].splice(src.i);dest.push(...moved);if(state.cols[src.c].length)state.cols[src.c].at(-1).up=true;state.moves++;}state.selected=null;}}else if(state.selected){const dest=state.cols[i],card=state.cols[state.selected.c][state.selected.i];if(!dest.length&&card.r===13){dest.push(...state.cols[state.selected.c].splice(state.selected.i));state.moves++;}state.selected=null;}draw();}
+  function initMines(){const bombs=new Set();while(bombs.size<10)bombs.add(rand(64));state={bombs,revealed:new Set(),flags:new Set(),over:false};setStatus('Reveal every safe square. Right-click or use Flag mode.');$('#pgMobile').innerHTML='<button data-key="flag">🚩 Flag mode</button>';}
+  function drawMines(){$('#pgInfo').textContent=`Flags: ${state.flags.size}/10`;$('#pgBoard').innerHTML=grid(8,8,i=>{let n=0,r=i>>3,c=i%8;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(r+dr>=0&&r+dr<8&&c+dc>=0&&c+dc<8&&state.bombs.has((r+dr)*8+c+dc))n++;const label=state.flags.has(i)?'🚩':state.revealed.has(i)?(state.bombs.has(i)?'💣':n||''):'';return buttonCell(label,i,state.revealed.has(i)?'revealed':'mine-cell');});}
+  function toggleFlag(i){if(state.over||state.revealed.has(i))return;if(state.flags.has(i))state.flags.delete(i);else state.flags.add(i);draw();}
+  function revealMine(i){if(state.flagMode){toggleFlag(i);return;}if(state.over||state.flags.has(i)||state.revealed.has(i))return;if(state.bombs.has(i)){state.over=true;state.bombs.forEach(x=>state.revealed.add(x));setStatus('Boom! Start a new game.');}else{state.revealed.add(i);if(state.revealed.size===54){state.over=true;setStatus('Board cleared!');window.recordArcadeHighScore?.('Minesweeper',1);}}draw();}
+  function initCheckers(){const b=Array(64).fill(0);for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2)b[r*8+c]=-1;for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2)b[r*8+c]=1;state={b,selected:null,turn:1};setStatus('Red moves first. Capture by jumping an adjacent piece.');}
+  function drawCheckers(){$('#pgInfo').textContent=state.turn===1?'Red to move':'Black to move';$('#pgBoard').innerHTML=grid(8,8,i=>buttonCell(state.b[i]===1?'🔴':state.b[i]===-1?'⚫':'',i,(Math.floor(i/8)+i%8)%2?'dark':'light'));}
+  function checkersClick(i){if(state.turn!==1)return;const v=state.b[i];if(state.selected===null){if(v===1)state.selected=i;}else{const a=state.selected,ar=a>>3,ac=a%8,br=i>>3,bc=i%8,dr=br-ar,dc=bc-ac;if(v===0&&Math.abs(dc)===Math.abs(dr)&&Math.abs(dc)<=2&&dr<0){if(Math.abs(dr)===1){state.b[i]=state.b[a];state.b[a]=0;}else if(state.b[((ar+br)>>1)*8+((ac+bc)>>1)]===-1){state.b[i]=state.b[a];state.b[a]=0;state.b[((ar+br)>>1)*8+((ac+bc)>>1)]=0;}else{state.selected=null;draw();return;}if(br===0)state.b[i]=2;state.selected=null;state.turn=-1;setTimeout(checkersAi,300);}else state.selected=v===1?i:null;}draw();}
+  function checkersAi(){if(game!=='checkers'||state.turn!==-1)return;const opts=[];for(let a=0;a<64;a++)if(state.b[a]===-1){const r=a>>3,c=a%8;for(const dc of [-1,1]){let nr=r+1,nc=c+dc;if(nr<8&&nc>=0&&nc<8&&state.b[nr*8+nc]===0)opts.push([a,nr*8+nc,null]);nr=r+2;nc=c+2*dc;if(nr<8&&nc>=0&&nc<8&&state.b[nr*8+nc]===0&&state.b[(r+1)*8+c+dc]===1)opts.push([a,nr*8+nc,(r+1)*8+c+dc]);}}if(opts.length){const[a,b,cap]=opts[rand(opts.length)];state.b[b]=state.b[a];state.b[a]=0;if(cap!==null)state.b[cap]=0;if((b>>3)===7)state.b[b]=-2;}state.turn=1;draw();}
+  function initBattleship(){const ships=new Set();[4,3,3,2].forEach(len=>{let done=false;while(!done){const h=Math.random()<.5,r=rand(8),c=rand(8),cells=Array.from({length:len},(_,j)=>(r+(h?0:j))*8+c+(h?j:0));if(cells.every(x=>x<64&&Math.floor(x/8)<8&&!ships.has(x))){cells.forEach(x=>ships.add(x));done=true;}}});state={ships,shots:new Set(),hits:0,over:false};setStatus('Fire at the hidden fleet. Sink all 12 ship tiles.');}
+  function drawBattleship(){$('#pgInfo').textContent=`Hits: ${state.hits}/12`;$('#pgBoard').innerHTML=grid(8,8,i=>buttonCell(state.shots.has(i)?(state.ships.has(i)?'✹':'·'):'',i,state.shots.has(i)?(state.ships.has(i)?'hit':'miss'):'sea-cell'));}
+  function fireAt(i){if(state.over||state.shots.has(i))return;state.shots.add(i);if(state.ships.has(i)){state.hits++;if(state.hits===12){state.over=true;setStatus('Fleet sunk — you win!');window.recordArcadeHighScore?.('Battleship',state.hits);}else setStatus('Direct hit!');}else setStatus('Splash — missed.');draw();}
+  function initPoker(){state={cards:[],selected:new Set(),phase:'deal'};newPokerHand();}
+  function newPokerHand(){const deck=[];for(const s of suits)for(let r=1;r<=13;r++)deck.push({s,r});deck.sort(()=>Math.random()-.5);state.cards=deck.slice(0,5);state.selected.clear();state.phase='draw';setStatus('Select up to three cards, then Draw.');}
+  function pokerRank(){const vals=state.cards.map(c=>c.r===1?14:c.r).sort((a,b)=>a-b),counts={};vals.forEach(v=>counts[v]=(counts[v]||0)+1);const same=Object.values(counts).sort((a,b)=>b-a),flush=state.cards.every(c=>c.s===state.cards[0].s),straight=vals.every((v,i)=>i===0||v===vals[i-1]+1)||vals.join(',')==='2,3,4,5,14';if(straight&&flush)return'Straight flush';if(same[0]===4)return'Four of a kind';if(same[0]===3&&same[1]===2)return'Full house';if(flush)return'Flush';if(straight)return'Straight';if(same[0]===3)return'Three of a kind';if(same[0]===2&&same[1]===2)return'Two pair';if(same[0]===2)return'Pair';return'High card';}
+  function drawPoker(){$('#pgInfo').textContent=state.phase==='showdown'?pokerRank():'Choose discards';$('#pgBoard').innerHTML='<div class="poker-hand">'+state.cards.map((c,i)=>`<button class="playing-card ${state.selected.has(i)?'chosen':''}" data-cell="${i}">${rankName(c.r)}${suits[c.s]}</button>`).join('')+'</div><button id="pokerDraw">'+(state.phase==='showdown'?'Deal again':'Draw')+'</button>';$('#pokerDraw').onclick=()=>{if(state.phase==='showdown')newPokerHand();else{if(state.selected.size>3)return;const d=[];for(const s of suits)for(let r=1;r<=13;r++)d.push({s,r});d.sort(()=>Math.random()-.5);let n=0;state.cards=state.cards.map((c,i)=>state.selected.has(i)?d[n++]:c);state.selected.clear();state.phase='showdown';setStatus('Your hand: '+pokerRank()+'.');draw();}};}
+  function pokerClick(i){if(state.phase!=='draw')return;if(state.selected.has(i))state.selected.delete(i);else if(state.selected.size<3)state.selected.add(i);draw();}
+  function initInvaders(){state={ship:210,bullets:[],aliens:Array.from({length:18},(_,i)=>({x:25+(i%6)*62,y:40+Math.floor(i/6)*34,alive:true})),score:0,dir:1,over:false};setStatus('Move with arrows or A-D and fire with Space or Fire.');$('#pgMobile').innerHTML='<button data-key="arrowleft">◀</button><button data-key="fire">Fire</button><button data-key="arrowright">▶</button>';timer=setInterval(tickInvaders,45);}
+  function drawInvaders(){const b=$('#pgBoard');b.innerHTML='<canvas class="pg-canvas" id="pgCanvas" width="420" height="420"></canvas>';const c=$('#pgCanvas').getContext('2d');c.fillStyle='#080d24';c.fillRect(0,0,420,420);c.fillStyle='#6ef';state.aliens.forEach(a=>{if(a.alive)c.fillRect(a.x,a.y,26,18);});c.fillStyle='#5f5';c.fillRect(state.ship,380,38,17);c.fillStyle='#fff';state.bullets.forEach(y=>c.fillRect(state.ship+17,y,4,9));c.fillText('Score '+state.score,12,410);}
+  function tickInvaders(){if(game!=='invaders'||state.over)return;state.aliens.forEach(a=>{if(a.alive){a.x+=state.dir*1.3;if(a.x<3||a.x>390)state.dir*=-1;}});state.bullets=state.bullets.map(y=>y-7).filter(y=>y>0);state.bullets.forEach(y=>state.aliens.forEach(a=>{if(a.alive&&y<a.y+18&&y>a.y&&state.ship+17>a.x&&state.ship+17<a.x+26){a.alive=false;state.score+=10;}}));if(state.aliens.every(a=>!a.alive)){state.over=true;setStatus('Wave cleared!');window.recordArcadeHighScore?.('Space Invaders',state.score);}drawInvaders();}
+  const shapes=[[[0,0],[1,0],[0,1],[1,1]],[[0,0],[-1,0],[1,0],[0,-1]],[[0,0],[1,0],[-1,0],[1,-1]],[[0,0],[-1,0],[1,0],[-1,-1]],[[0,0],[1,0],[0,-1],[-1,-1]]];
+  function initTetris(){state={board:Array.from({length:20},()=>Array(10).fill(0)),piece:shapes[rand(shapes.length)],x:4,y:1,score:0,over:false};timer=setInterval(tickTetris,550);setStatus('Arrow keys move, Up rotates, Down drops faster.');$('#pgMobile').innerHTML='<button data-key="arrowleft">◀</button><button data-key="arrowdown">▼</button><button data-key="arrowright">▶</button><button data-key="arrowup">↻</button>';}
+  function drawTetris(){const b=state.board.map(r=>r.slice());state.piece.forEach(([x,y])=>{const xx=state.x+x,yy=state.y+y;if(yy>=0&&yy<20&&xx>=0&&xx<10)b[yy][xx]=1;});$('#pgInfo').textContent=`Lines: ${state.score}`;$('#pgBoard').innerHTML=grid(20,10,i=>buttonCell(b[Math.floor(i/10)][i%10]?'🟦':'',i,b[Math.floor(i/10)][i%10]?'block':''));}
+  function tetrisValid(x,y,p=state.piece){return p.every(([dx,dy])=>{const xx=x+dx,yy=y+dy;return xx>=0&&xx<10&&yy<20&&(yy<0||!state.board[yy][xx]);});}
+  function lockTetris(){state.piece.forEach(([x,y])=>{const xx=state.x+x,yy=state.y+y;if(yy>=0)state.board[yy][xx]=1;});state.board=state.board.filter(row=>row.some(v=>!v));const cleared=20-state.board.length;state.score+=cleared;while(state.board.length<20)state.board.unshift(Array(10).fill(0));state.piece=shapes[rand(shapes.length)];state.x=4;state.y=1;if(!tetrisValid(state.x,state.y)){state.over=true;clearInterval(timer);setStatus('Game over — start a new game.');window.recordArcadeHighScore?.('Tetris',state.score);}}
+  function tickTetris(){if(game!=='tetris'||state.over)return;if(tetrisValid(state.x,state.y+1))state.y++;else lockTetris();drawTetris();}
+  function initPong(){state={x:210,y:210,vx:3,vy:2,left:170,right:170,score:0};setStatus('Move with W/S or on-screen controls.');$('#pgMobile').innerHTML='<button data-key="up">▲</button><button data-key="down">▼</button>';timer=setInterval(tickPong,24);}
+  function drawPong(){const b=$('#pgBoard');b.innerHTML='<canvas class="pg-canvas" id="pgCanvas" width="420" height="300"></canvas>';const c=$('#pgCanvas').getContext('2d');c.fillStyle='#080b17';c.fillRect(0,0,420,300);c.fillStyle='#fff';c.fillRect(10,state.left,9,65);c.fillRect(401,state.right,9,65);c.beginPath();c.arc(state.x,state.y,8,0,7);c.fill();c.fillText('Player '+state.score,18,20);}
+  function tickPong(){if(game!=='pong')return;state.x+=state.vx;state.y+=state.vy;if(state.y<8||state.y>292)state.vy*=-1;if(state.x<22&&state.y>state.left&&state.y<state.left+65)state.vx=Math.abs(state.vx);if(state.x>398&&state.y>state.right&&state.y<state.right+65)state.vx=-Math.abs(state.vx);state.right+=Math.sign(state.y-(state.right+32))*2;state.right=Math.max(0,Math.min(235,state.right));if(state.x<0){state.score++;window.recordArcadeHighScore?.('Ping Pong',state.score);state.x=210;state.y=150+rand(50);state.vx=3;}if(state.x>420){state.x=210;state.y=150;state.vx=-3;}drawPong();}
+  function init2048(){state={b:Array(16).fill(0),score:0};add2048();add2048();setStatus('Use arrows or buttons to combine matching tiles.');$('#pgMobile').innerHTML='<button data-key="arrowup">▲</button><button data-key="arrowleft">◀</button><button data-key="arrowdown">▼</button><button data-key="arrowright">▶</button>';}
+  function add2048(){const empty=state.b.map((v,i)=>v?null:i).filter(v=>v!==null);if(empty.length)state.b[empty[rand(empty.length)]]=Math.random()<.9?2:4;}
+  function draw2048(){$('#pgInfo').textContent=`Score: ${state.score}`;$('#pgBoard').innerHTML=grid(4,4,i=>buttonCell(state.b[i]||'',i,'tile-'+(state.b[i]||0)));}
+  function move2048(key){const b=state.b.slice(),vertical=key==='arrowup'||key==='arrowdown',reverse=key==='arrowright'||key==='arrowdown';for(let line=0;line<4;line++){let ids=Array.from({length:4},(_,i)=>vertical?i*4+line:line*4+i);if(reverse)ids.reverse();let vals=ids.map(i=>b[i]).filter(Boolean);for(let i=0;i<vals.length-1;i++)if(vals[i]===vals[i+1]){vals[i]*=2;state.score+=vals[i];vals.splice(i+1,1);}while(vals.length<4)vals.push(0);ids.forEach((id,i)=>b[id]=vals[i]);}if(b.some((v,i)=>v!==state.b[i])){state.b=b;add2048();window.recordArcadeHighScore?.('2048',state.score);draw();}}
+  function handleKey(key){if(!state)return;if(game==='pacman')pacMove(key);else if(game==='tetris'){if(key==='arrowleft'&&tetrisValid(state.x-1,state.y))state.x--;if(key==='arrowright'&&tetrisValid(state.x+1,state.y))state.x++;if(key==='arrowdown')tickTetris();if(key==='arrowup'){const rotated=state.piece.map(([x,y])=>[-y,x]);if(tetrisValid(state.x,state.y,rotated))state.piece=rotated;}draw();}else if(game==='2048'&&key.startsWith('arrow'))move2048(key);else if(game==='pong'){if(key==='arrowup'||key==='w'||key==='up')state.left=Math.max(0,state.left-20);if(key==='arrowdown'||key==='s'||key==='down')state.left=Math.min(235,state.left+20);draw();}else if(game==='invaders'){if(key==='arrowleft'||key==='a')state.ship=Math.max(5,state.ship-18);if(key==='arrowright'||key==='d')state.ship=Math.min(377,state.ship+18);if(key===' '||key==='fire')state.bullets.push(380);draw();}else if(game==='mines'&&key==='flag'){state.flagMode=!state.flagMode;setStatus(state.flagMode?'Flag mode on — tap a square to flag it.':'Flag mode off.');}}
+  window.startPortedGame = start;
+  window.stopPortedGame = stop;
+})();
+</script>
+<template id="snakeStandalone"><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#171717;color:#fff;font:16px system-ui;text-align:center;padding:20px}canvas{width:min(90vw,400px);background:#000;border:3px solid #555}</style></head><body><h1>Snake</h1><p>Arrow keys or WASD to move. Press Space to restart.</p><canvas id="c" width="400" height="400"></canvas><script>const c=document.querySelector('#c'),x=c.getContext('2d'),size=20;let snake,food,dx,dy,score,over,timer;function reset(){snake=[{x:10,y:10},{x:10,y:11},{x:10,y:12}];food={x:5,y:5};dx=0;dy=-1;score=0;over=false;clearInterval(timer);timer=setInterval(tick,110)}function tick(){if(over)return;const h={x:snake[0].x+dx,y:snake[0].y+dy};if(h.x<0||h.y<0||h.x>=20||h.y>=20||snake.some(p=>p.x===h.x&&p.y===h.y)){over=true;return}snake.unshift(h);if(h.x===food.x&&h.y===food.y){score++;do{food={x:Math.random()*20|0,y:Math.random()*20|0}}while(snake.some(p=>p.x===food.x&&p.y===food.y))}else snake.pop();draw()}function draw(){x.fillStyle='#000';x.fillRect(0,0,400,400);x.fillStyle='#f44';x.fillRect(food.x*size,food.y*size,18,18);x.fillStyle='#3d8';snake.forEach(p=>x.fillRect(p.x*size,p.y*size,18,18));x.fillStyle='white';x.fillText('Score: '+score,8,16);if(over)x.fillText('GAME OVER — press Space',130,200)}addEventListener('keydown',e=>{let k=e.key.toLowerCase(),m={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(k===' '&&over){reset();return}if(m[k]&&m[k][0]!==-dx&&m[k][1]!==-dy)[dx,dy]=m[k]});reset();</script></body></html></template>
+<template id="cookieStandalone"><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;background:#2c1e16;color:#ffe4c4;text-align:center;padding:20px}button{padding:10px 16px;margin:6px;cursor:pointer}#cookie{font-size:100px;cursor:pointer}.upgrade{display:block;max-width:380px;margin:8px auto}</style></head><body><h1>Cookie Clicker</h1><h2 id="count">0 cookies</h2><p id="rate">per second: 0</p><div id="cookie">🍪</div><div id="store"></div><button id="reset">Reset Save</button><script>let cookies=0;const upgrades=[{name:'Cursor',cost:15,cps:.2,count:0},{name:'Grandma',cost:100,cps:1,count:0},{name:'Farm',cost:1100,cps:8,count:0}];function render(){document.querySelector('#count').textContent=Math.floor(cookies)+' cookies';document.querySelector('#rate').textContent='per second: '+upgrades.reduce((n,u)=>n+u.cps*u.count,0).toFixed(1);document.querySelector('#store').innerHTML=upgrades.map((u,i)=>'<button class="upgrade" data-i="'+i+'">'+u.name+' · '+u.cost+' cookies · owned '+u.count+'</button>').join('')}document.querySelector('#cookie').onclick=()=>{cookies++;render()};document.querySelector('#store').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const u=upgrades[i];if(cookies>=u.cost){cookies-=u.cost;u.count++;u.cost=Math.floor(u.cost*1.15);render()}};document.querySelector('#reset').onclick=()=>{cookies=0;upgrades.forEach(u=>{u.count=0;u.cost=Math.floor(u.cost/(1.15**u.count))});render()};setInterval(()=>{cookies+=upgrades.reduce((n,u)=>n+u.cps*u.count,0)/10;render()},100);render();</script></body></html></template>
+<template id="dinoStandalone"><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px monospace;text-align:center;padding:20px;background:#f7f7f7}canvas{max-width:100%;background:#fff;border-bottom:2px solid #555}</style></head><body><h1>Chrome Dino</h1><p>Space / Up to jump, Down to duck. Tap to jump.</p><canvas id="c" width="800" height="250"></canvas><script>const c=document.querySelector('#c'),x=c.getContext('2d');let y=200,vy=0,obs=[],score=0,over=false,duck=false;function reset(){y=200;vy=0;obs=[];score=0;over=false;requestAnimationFrame(loop)}function jump(){if(over){reset();return}if(y>=200)vy=-12}addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='ArrowDown')duck=true});addEventListener('keyup',e=>{if(e.code==='ArrowDown')duck=false});c.onclick=jump;function loop(){if(over)return;x.clearRect(0,0,800,250);vy+=.6;y=Math.min(200,y+vy);if(y===200)vy=0;if(Math.random()<.018)obs.push({x:800});obs.forEach(o=>o.x-=6);obs=obs.filter(o=>o.x>-30);x.fillStyle='#555';x.fillRect(50,y+(duck?20:0),duck?52:35,duck?24:44);obs.forEach(o=>x.fillRect(o.x,210,20,40));if(obs.some(o=>o.x<82&&o.x+20>50&&y+44>210)){over=true;x.fillText('Game over — press Space to restart',300,120)}score++;x.fillText('Score '+Math.floor(score/10),700,25);requestAnimationFrame(loop)}loop();</script></body></html></template>
+<script>
+(() => {
+  const games = [['snakeStandalone','Snake'],['cookieStandalone','Cookie Clicker'],['dinoStandalone','Chrome Dino']];
+  const choices = document.getElementById('gameChoices');
+  const panel = document.getElementById('standaloneGamePanel');
+  const frame = document.getElementById('standaloneGameFrame');
+  games.forEach(([templateId,name]) => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = name;
+    button.addEventListener('click', () => {
+      document.getElementById('portedGame').classList.add('hidden');
+      panel.classList.remove('hidden');
+      document.getElementById('standaloneGameTitle').textContent = name;
+      frame.srcdoc = document.getElementById(templateId).innerHTML;
+      document.getElementById('mainh').textContent = name;
+    });
+    choices.append(button);
+  });
+  document.getElementById('standaloneBackBtn').addEventListener('click', () => {
+    frame.srcdoc = 'about:blank'; panel.classList.add('hidden');
+    document.getElementById('mainh').textContent = 'Game Arcade';
+  });
+})();
+</script>
+</body>
+</html>
