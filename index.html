@@ -232,7 +232,7 @@ try{
 const savedContrib=JSON.parse(localStorage.getItem('booksForCamContributors')||'null');
 if(Array.isArray(savedContrib)&&savedContrib.length)contributors=savedContrib;
 }catch{}
-$('homeBtn').onclick=()=>{renderHomeNews();showPage('ANEWVISION','Welcome to ANEW VISION.','homeSection');};
+$('homeBtn').onclick=()=>{renderHomeNews();renderCloudNews();showPage('ANEWVISION','Welcome to ANEW VISION.','homeSection');};
 $('booksBtn').onclick=()=>{renderBooks();showPage('ANEWVISION Book Library','Reference library loaded.','booksSection');};
 $('updateBtn').onclick=()=>showPage('Update Books','Suggest a book addition.','updateSection');
 $('contributorsBtn').onclick=()=>{renderRows(contributors);showPage('Contributor Leaderboard','Top contributors.','contributorsSection');};
@@ -441,9 +441,16 @@ if(!sender){
 $('statusText').textContent='Sign in first to send messages.';
 return;
 }
-if(sendMessage(sender,$('userMsgTo').value,$('userMsgBody').value)){
+const target=$('userMsgTo').value.trim(),text=$('userMsgBody').value.trim();
+const sentLocally=sendMessage(sender,target,text);
+if(sentLocally){
 e.target.reset();
 $('userSendForm').classList.add('hidden');
+}
+if(target&&text&&target.toUpperCase()!=='ADMIN'){
+void sendCloudMessage(sender,target,text).then(sent=>{
+if(sent&&!sentLocally){e.target.reset();$('userSendForm').classList.add('hidden');}
+});
 }
 });
 $('adminPanelBtn').onclick=()=>{
@@ -747,10 +754,10 @@ function getNews(){return readStore(newsKey,[]);}
 function renderHomeNews(){const box=$('homeNews');box.replaceChildren();const items=getNews().slice().sort((a,b)=>b.created-a.created);if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='No news yet.';box.append(p);return;}items.forEach(post=>{const article=document.createElement('article');article.className='news-card';const h=document.createElement('h3');h.textContent=post.title;const meta=document.createElement('p');meta.className='news-meta';meta.textContent=`By ${post.author} · ${post.time}`;article.append(h,meta);if(post.viewMode){const view=document.createElement('button');view.textContent='View';view.onclick=()=>openNews(post.id);article.append(view);}else{const body=document.createElement('p');body.textContent=post.body;article.append(body);}if(post.author!=='ADMIN')renderComments(post,article);box.append(article);});}
 function openNews(id){const post=getNews().find(p=>p.id===id);if(!post)return;const box=$('newsViewContent');box.replaceChildren();const h=document.createElement('h2');h.textContent=post.title;const meta=document.createElement('p');meta.className='news-meta';meta.textContent=`By ${post.author} · ${post.time}`;const body=document.createElement('p');body.textContent=post.body;box.append(h,meta,body);if(post.author!=='ADMIN')renderComments(post,box);showPage(post.title,'Viewing news post.','newsViewSection');}
 function renderComments(post,container){const wrap=document.createElement('div');wrap.className='news-comments';const h=document.createElement('h4');h.textContent='Comments';wrap.append(h);(post.comments||[]).forEach(c=>{const p=document.createElement('p');p.textContent=`${c.author}: ${c.text}`;wrap.append(p);});const current=localStorage.getItem('booksForCamSignedIn');if(current){const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.placeholder='Write a comment';input.required=true;const btn=document.createElement('button');btn.textContent='Comment';form.append(input,btn);form.onsubmit=e=>{e.preventDefault();const all=getNews(),target=all.find(x=>x.id===post.id);if(!target)return;target.comments=target.comments||[];target.comments.push({author:current,text:input.value.trim()});writeStore(newsKey,all);renderHomeNews();openNews(post.id);};wrap.append(form);}container.append(wrap);}
-function publishNews(title,body,author,viewMode){const items=getNews();items.push({id:makeId(),title,body,author,viewMode,created:Date.now(),time:new Date().toLocaleString(),comments:[]});writeStore(newsKey,items);renderHomeNews();}
+function publishNews(title,body,author,viewMode){const items=getNews();items.push({id:makeId(),title,body,author,viewMode,created:Date.now(),time:new Date().toLocaleString(),comments:[]});writeStore(newsKey,items);renderHomeNews();renderCloudNews();}
 $('newsBackBtn').onclick=()=>{$('homeBtn').click();};
-$('adminNewsForm').addEventListener('submit',e=>{e.preventDefault();if(!admin)return;publishNews($('adminNewsTitle').value.trim(),$('adminNewsBody').value.trim(),'ADMIN',$('adminNewsViewMode').checked);e.target.reset();$('statusText').textContent='Admin news published.';});
-$('userNewsForm').addEventListener('submit',e=>{e.preventDefault();const author=localStorage.getItem('booksForCamSignedIn');if(!author)return;publishNews($('userNewsTitle').value.trim(),$('userNewsBody').value.trim(),author,$('userNewsViewMode').checked);e.target.reset();$('statusText').textContent='Your news was published.';});
+$('adminNewsForm').addEventListener('submit',e=>{e.preventDefault();if(!admin)return;const title=$('adminNewsTitle').value.trim(),body=$('adminNewsBody').value.trim(),viewMode=$('adminNewsViewMode').checked;publishNews(title,body,'ADMIN',viewMode);void publishCloudNews(title,body,'ADMIN',viewMode);e.target.reset();$('statusText').textContent='News saved locally; publishing globally…';});
+$('userNewsForm').addEventListener('submit',e=>{e.preventDefault();const author=localStorage.getItem('booksForCamSignedIn');if(!author)return;const title=$('userNewsTitle').value.trim(),body=$('userNewsBody').value.trim(),viewMode=$('userNewsViewMode').checked;publishNews(title,body,author,viewMode);void publishCloudNews(title,body,author,viewMode);e.target.reset();$('statusText').textContent='News saved locally; publishing globally…';});
 function renderUpdateRequests(){const box=$('updateRequestsInbox');if(!box)return;box.replaceChildren();const list=readStore('booksForCamUpdateRequests',[]).filter(r=>r.status==='pending');if(!list.length){box.textContent='No pending update requests.';return;}list.forEach(req=>{const item=document.createElement('div');item.className='mail-item';const text=document.createElement('p');text.textContent=`${req.title} · ${req.name||'Anonymous'} · ${req.time}\nURL: ${req.pdf}\nPages: ${req.pages||'—'} · Printed: ${req.printedPages||'—'}\n${req.description||''}`;const accept=document.createElement('button');accept.textContent='Accept';accept.onclick=()=>{const existing=books.find(b=>b.title.trim().toLowerCase()===req.title.trim().toLowerCase());if(existing){existing.href=req.pdf;existing.description=req.description||'';existing.pages=req.pages||'';existing.printedPages=req.printedPages||'';}else books.push({title:req.title,href:req.pdf,description:req.description||'',pages:req.pages||'',printedPages:req.printedPages||''});localStorage.setItem('booksForCamBookList',JSON.stringify(books));updateRequestStatus(req.id,'accepted');renderBooks();renderAdminBooks();};const reject=document.createElement('button');reject.textContent='Reject';reject.onclick=()=>{updateRequestStatus(req.id,'rejected');};item.append(text,accept,reject);box.append(item);});}
 function updateRequestStatus(id,status){const list=readStore('booksForCamUpdateRequests',[]);const row=list.find(x=>x.id===id);if(row)row.status=status;writeStore('booksForCamUpdateRequests',list);renderUpdateRequests();}
 function renderAdminBooks(){const box=$('adminBookList');if(!box)return;box.replaceChildren();books.forEach((book,i)=>{const row=document.createElement('div');row.className='dev-game';const label=document.createElement('span');label.textContent=book.title;const del=document.createElement('button');del.textContent='Delete book';del.onclick=()=>{books.splice(i,1);localStorage.setItem('booksForCamBookList',JSON.stringify(books));renderBooks();renderAdminBooks();};row.append(label,del);box.append(row);});}
@@ -914,7 +921,7 @@ async function loadCloudNews(){
     await ensureSupabaseSession();
     cloudNews=await supabaseRequest('/rest/v1/community_news?select=id,author,title,body,view_mode,created_at&order=created_at.desc')||[];
     renderCloudNews();
-  }catch(error){$('statusText').textContent='Global news unavailable. Apply supabase.sql in Supabase; local news still works.';}
+  }catch(error){$('statusText').textContent='Global news unavailable: '+error.message+' Check anonymous sign-in and apply supabase.sql in Supabase.';}
 }
 function renderCloudNews(){
   const box=$('homeNews');
@@ -952,7 +959,7 @@ async function loadCloudInbox(){
       await supabaseRequest('/rest/v1/community_messages?recipient_id=eq.'+encodeURIComponent(identity.id)+'&read_at=is.null',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})});
       cloudInbox.forEach(m=>{if(!m.read_at)m.read_at=new Date().toISOString();});
     }
-  }catch(error){$('userMailbox').insertAdjacentHTML('beforeend','<p class="muted">Global messages unavailable. Apply supabase.sql in Supabase.</p>');}
+  }catch(error){const box=$('userMailbox');let notice=box.querySelector('[data-cloud-error]');if(!notice){notice=document.createElement('p');notice.className='muted';notice.dataset.cloudError='true';box.append(notice);}notice.textContent='Global messages unavailable: '+error.message+' Check anonymous sign-in and the community_messages policies in supabase.sql.';}
 }
 function renderCloudInbox(userId){
   const box=$('userMailbox');if(!box)return;
@@ -970,15 +977,14 @@ function renderCloudInbox(userId){
 async function sendCloudMessage(sender,target,text){
   try{
     const identity=await communityIdentity(sender);
-    const profiles=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username&username=ilike.'+encodeURIComponent(target));
-    if(!profiles?.length){$('statusText').textContent='Message stayed local: that person has not created a cloud profile yet.';return;}
-    await supabaseRequest('/rest/v1/community_messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({sender_id:identity.id,recipient_id:profiles[0].user_id,sender_name:sender,recipient_name:profiles[0].username,body:text})});
-    $('statusText').textContent='Message sent globally to '+profiles[0].username+'.';
-  }catch(error){$('statusText').textContent='Message stayed local; global send failed: '+error.message;}
+    const profiles=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username');
+    const recipient=(profiles||[]).find(profile=>profile.username.toLowerCase()===target.toLowerCase());
+    if(!recipient){$('statusText').textContent='Global message not sent: '+target+' has not opened the site while signed in to create a cloud profile.';return false;}
+    await supabaseRequest('/rest/v1/community_messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({sender_id:identity.id,recipient_id:recipient.user_id,sender_name:sender,recipient_name:recipient.username,body:text})});
+    $('statusText').textContent='Message sent globally to '+recipient.username+'.';
+    return true;
+  }catch(error){$('statusText').textContent='Global message failed: '+error.message+' Check anonymous sign-in and the community_messages policies in supabase.sql.';return false;}
 }
-$('adminNewsForm').addEventListener('submit',()=>setTimeout(()=>{if(admin)void publishCloudNews($('adminNewsTitle').value.trim(),$('adminNewsBody').value.trim(),'ADMIN',$('adminNewsViewMode').checked);},0));
-$('userNewsForm').addEventListener('submit',()=>setTimeout(()=>{const author=localStorage.getItem('booksForCamSignedIn');if(author)void publishCloudNews($('userNewsTitle').value.trim(),$('userNewsBody').value.trim(),author,$('userNewsViewMode').checked);},0));
-$('userSendForm').addEventListener('submit',()=>{const sender=localStorage.getItem('booksForCamSignedIn'),target=$('userMsgTo').value.trim(),text=$('userMsgBody').value.trim();if(sender&&target&&text&&target.toUpperCase()!=='ADMIN')void sendCloudMessage(sender,target,text);});
 $('userPanelBtn').addEventListener('click',()=>{setTimeout(()=>{const name=localStorage.getItem('booksForCamSignedIn');if(name)void loadCloudInbox();},0);});
 void loadCloudNews();
 const activeUser=localStorage.getItem('booksForCamSignedIn');if(activeUser)void communityIdentity(activeUser).catch(()=>{});
