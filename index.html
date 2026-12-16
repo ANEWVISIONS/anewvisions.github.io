@@ -12,8 +12,11 @@ p, h1, h2, h3, h4, td, th, label { overflow-wrap:anywhere; }
 iframe, canvas, img, video { max-width:100%; }
 :root { color-scheme: dark; --panel:#11152b; --line:#514c87; --accent:#8174f2; --text:#e8eaff; --muted:#b7bddc; }
 body { min-height:100vh; margin:0; padding:16px; display:grid; grid-template-columns:minmax(190px,240px) minmax(0,1fr); gap:22px; align-items:start; color:var(--text); background:radial-gradient(ellipse at 70% 0%,#25215e 0,#10112d 42%,#070916 100%); font:16px/1.5 system-ui,sans-serif; }
+.cosmic-sky { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:.58; }
+.cosmic-sky svg { display:block; width:100%; height:100%; }
+body > header, body > main { position:relative; z-index:1; }
 @media(max-width:760px){body{display:block;padding:10px}header{position:relative;top:auto;max-height:none;margin-bottom:12px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:44px}main{max-width:none}section{padding:12px}.ide-layout{grid-template-columns:minmax(0,1fr)}.ide-files{max-height:180px;overflow:auto}.embedded-window{min-height:280px}.game-panel{padding:10px}#portedStage .pg-grid{gap:2px}#portedStage .sol-cols{grid-template-columns:repeat(4,minmax(0,1fr))}table{display:block;max-width:100%;overflow-x:auto}} 
-.news-card{padding:12px;margin:12px 0;border:1px solid #464873;border-radius:9px;background:#141832}.news-card h3{margin-top:0}.news-meta{font-size:.85rem;color:var(--muted)}.book-card{margin:12px 0;padding:12px;border:1px solid #464873;border-radius:9px}.book-info{margin-top:8px}.dev-game{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;border-bottom:1px solid #313558}.dev-game iframe{width:100%;height:60vh;background:#fff;border:1px solid #625f95}input[type=file]{max-width:100%}
+.news-card{padding:12px;margin:12px 0;border:1px solid #464873;border-radius:9px;background:#141832}.news-card h3{margin-top:0}.news-meta{font-size:.85rem;color:var(--muted)}.youtube-library{margin-top:16px;padding:12px;border:1px solid #464873;border-radius:9px;background:#141832}.youtube-library-tabs,.youtube-saved-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.youtube-library-tabs button,.youtube-saved-item button{margin:3px 4px 6px 0}.youtube-saved-item{justify-content:space-between;padding:8px 0;border-bottom:1px solid #313558}.youtube-saved-item:last-child{border-bottom:0}.youtube-saved-item .youtube-play-link{margin:0;text-align:left}.book-card{margin:12px 0;padding:12px;border:1px solid #464873;border-radius:9px}.book-info{margin-top:8px}.dev-game{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;border-bottom:1px solid #313558}.dev-game iframe{width:100%;height:60vh;background:#fff;border:1px solid #625f95}input[type=file]{max-width:100%}
 body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5; background-image:radial-gradient(1px 1px at 10% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 77% 26%,#d8d3ff 98%,transparent),radial-gradient(1px 1px at 43% 72%,#fff 98%,transparent),radial-gradient(2px 2px at 88% 82%,#c6d7ff 98%,transparent); background-size:220px 190px,290px 230px,310px 270px,360px 300px; }
 header { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:14px; border:1px solid #6b65a8; border-radius:12px; background:linear-gradient(160deg,#171a3b,#111326); box-shadow:0 12px 36px #0008; }
 header h1 { font-size:1.35rem; line-height:1.25; margin:.2em 0; }
@@ -90,6 +93,28 @@ tr:nth-child(even) { background:#161a32; }
 </style>
 </head>
 <body>
+<div class="cosmic-sky" aria-hidden="true">
+<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="planetA"><stop stop-color="#fff5be"/><stop offset=".45" stop-color="#f2a95c"/><stop offset="1" stop-color="#ac4d6e"/></radialGradient>
+<radialGradient id="planetB" cx="35%" cy="28%"><stop stop-color="#c9f7ff"/><stop offset=".55" stop-color="#438fcd"/><stop offset="1" stop-color="#273c91"/></radialGradient>
+<radialGradient id="planetC" cx="35%" cy="28%"><stop stop-color="#f7c2a7"/><stop offset=".6" stop-color="#d87565"/><stop offset="1" stop-color="#683f75"/></radialGradient>
+</defs>
+<g fill="none" stroke="#a8a9ff" stroke-opacity=".16">
+<ellipse cx="1010" cy="190" rx="340" ry="120" transform="rotate(-20 1010 190)"/><ellipse cx="1010" cy="190" rx="260" ry="88" transform="rotate(-20 1010 190)"/><ellipse cx="1010" cy="190" rx="175" ry="60" transform="rotate(-20 1010 190)"/>
+</g>
+<circle cx="1010" cy="190" r="38" fill="url(#planetA)"/><circle cx="778" cy="108" r="17" fill="url(#planetB)"/><circle cx="1160" cy="286" r="24" fill="url(#planetC)"/><circle cx="935" cy="270" r="11" fill="#d8c5ff"/><circle cx="1065" cy="80" r="8" fill="#9bdfff"/>
+<ellipse cx="1010" cy="190" rx="55" ry="14" transform="rotate(-18 1010 190)" fill="none" stroke="#ffd79b" stroke-opacity=".58" stroke-width="4"/>
+<g fill="none" stroke="#b9c8ff" stroke-opacity=".55" stroke-width="1.5">
+<path d="M150 515 L215 470 L269 492 L330 433 L367 480 L420 460 L465 510 L418 550 L350 535 L300 575 L235 550 Z"/>
+<path d="M215 470 L235 550 M269 492 L300 575 M330 433 L350 535 M367 480 L418 550"/>
+</g>
+<g fill="#fff5c4" stroke="#c9c4ff" stroke-width="2">
+<circle cx="150" cy="515" r="4"/><circle cx="215" cy="470" r="5"/><circle cx="269" cy="492" r="3.5"/><circle cx="330" cy="433" r="5"/><circle cx="367" cy="480" r="4"/><circle cx="420" cy="460" r="4.5"/><circle cx="465" cy="510" r="3.5"/><circle cx="418" cy="550" r="4"/><circle cx="350" cy="535" r="3.5"/><circle cx="300" cy="575" r="4.5"/><circle cx="235" cy="550" r="3.5"/>
+</g>
+<text x="155" y="615" fill="#cbd1ff" fill-opacity=".8" font-family="system-ui,sans-serif" font-size="13" letter-spacing="3">AQUILA · ZEUS’ EAGLE</text>
+</svg>
+</div>
 <header>
 <h1 id="mainh">ANEWVISION</h1>
 <p id="statusText" class="muted" aria-live="polite">Welcome to ANEW VISION.</p>
@@ -110,7 +135,7 @@ tr:nth-child(even) { background:#161a32; }
 <button id="gamesBtn" type="button">Play a Game</button><button id="googleBtn" type="button">Google</button><button id="youtubeBtn" type="button">YouTube</button><button id="compilerBtn" type="button">Code Playground</button><button id="userPanelBtn" type="button">User Panel<span id="userUnreadBadge" class="badge hidden">0</span></button><button id="adminPanelBtn" type="button">Admin Panel<span id="adminUnreadBadge" class="badge hidden">0</span></button>
 </section>
 <section id="googleSection" class="hidden"><h2>Google Search</h2><p class="notice">Google may block search pages from being embedded. If it does, the browser will display its frame policy message.</p><form id="googleSearch" class="search-form" action="https://google.com" method="get" target="googleResults"><input name="q" type="search" aria-label="Search Google" placeholder="Search Google…" required><button type="submit">Search</button></form><iframe id="googleResults" name="googleResults" class="embedded-window" title="Google results" referrerpolicy="no-referrer"></iframe></section>
-<section id="youtubeSection" class="hidden"><h2>YouTube</h2><p class="notice">YouTube search embedding may be blocked by YouTube. Individual videos can be embedded below.</p><form id="youtubeSearchForm" class="search-form" action="https://youtube.com" method="get" target="youtubeResults"><input name="search_query" type="search" aria-label="Search YouTube" placeholder="Search YouTube…" required><button type="submit">Search YouTube</button></form><iframe id="youtubeResults" name="youtubeResults" class="embedded-window" title="YouTube search results" referrerpolicy="no-referrer"></iframe><h3>Play a video</h3><form id="youtubeForm"><input id="youtubeInput" type="text" placeholder="Video URL or 11-character ID" aria-label="YouTube video URL"><button type="submit">Load video</button></form><iframe id="youtubeFrame" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></section>
+<section id="youtubeSection" class="hidden"><h2>YouTube</h2><p class="notice">YouTube search embedding may be blocked by YouTube. Individual videos can be embedded below.</p><form id="youtubeSearchForm" class="search-form" action="https://youtube.com" method="get" target="youtubeResults"><input name="search_query" type="search" aria-label="Search YouTube" placeholder="Search YouTube…" required><button type="submit">Search YouTube</button></form><iframe id="youtubeResults" name="youtubeResults" class="embedded-window" title="YouTube search results" referrerpolicy="no-referrer"></iframe><h3>Play a video</h3><form id="youtubeForm"><input id="youtubeInput" type="text" placeholder="Video URL or 11-character ID" aria-label="YouTube video URL"><button type="submit">Load video</button></form><iframe id="youtubeFrame" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><div class="youtube-library"><h3>Your videos</h3><div class="youtube-library-tabs" role="tablist" aria-label="Saved YouTube videos"><button id="youtubeHistoryTab" type="button" role="tab" aria-selected="true">History</button><button id="youtubeFavoritesTab" type="button" role="tab" aria-selected="false">Favorites</button><button id="youtubeFavoriteCurrent" type="button">☆ Save current to favorites</button></div><div id="youtubeSavedList" role="tabpanel" aria-live="polite"></div></div></section>
 <section id="compilerSection" class="hidden">
 <h2>Browser Code Playground</h2>
 <p class="notice">Manage a project as multiple files and preview HTML, CSS, and JavaScript. C23, Python, and Java source can be edited here, but this browser-only page has no compilers or language runtimes. Tkinter needs a local Python desktop environment; snippets do not install libraries.</p>
@@ -169,6 +194,7 @@ This website is a hands-on milestone documenting what happens when theory meets 
 <form id="adminNewsForm" class="admin-card"><h3>Publish admin news</h3><input id="adminNewsTitle" placeholder="Title" required><textarea id="adminNewsBody" rows="4" placeholder="News content" required></textarea><label><input id="adminNewsViewMode" type="checkbox"> Show a View button instead of the full post on Home</label><button type="submit">Publish news</button></form>
  <h3>Manage Global News</h3><p class="muted">Global news is stored in Supabase. Posts can be removed by their author or by a cloud-authorized admin.</p><p id="adminCloudRoleStatus" class="notice">Checking this cloud identity’s admin access…</p><div id="adminCloudNewsList" class="mailbox-box"></div>
 <h3>Manage Books</h3><div id="adminBookList"></div>
+<div class="admin-card"><h3>GitHub Source Code</h3><p>Remote source editing is not available from this browser-only page. To edit GitHub without redirecting, this site needs a secure server-side GitHub App or OAuth integration; putting a GitHub token in the page would expose it to visitors.</p></div>
 <div class="admin-card"><h3>Dev Panel</h3><p>Upload one HTML game, or a matching HTML, JS, and CSS set. Games are kept in this browser.</p><label>Game name<input id="devGameName" placeholder="Game name"></label><label>Game files<input id="devGameFiles" type="file" accept=".html,.js,.css,text/html,text/javascript,text/css" multiple></label><button id="devUploadGameBtn" type="button">Upload / Update game</button><div id="devGameList"></div><h3>Bug reports and suggestions</h3><div id="devFeedbackInbox" class="mailbox-box"></div></div>
 <p>Local browser views: <strong id="localViews">0</strong></p>
 <button id="adminOpenSendBtn" type="button">Send Message</button>
@@ -247,13 +273,46 @@ $('fullscreenBtn').onclick=()=>{
 if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();
 else document.exitFullscreen?.();
 };
+const youtubeHistoryKey='anevYouTubeHistory',youtubeFavoritesKey='anevYouTubeFavorites';
+let youtubeLibraryTab='history',currentYouTubeId='';
+function readYouTubeList(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value.filter(item=>item&&typeof item.id==='string'):[];}catch{return[];}}
+function writeYouTubeList(key,list){try{localStorage.setItem(key,JSON.stringify(list));}catch{$('statusText').textContent='Browser storage is full; this video could not be saved.';}}
+function renderYouTubeList(){
+const favorites=readYouTubeList(youtubeFavoritesKey),history=readYouTubeList(youtubeHistoryKey),items=youtubeLibraryTab==='favorites'?favorites:history,box=$('youtubeSavedList');
+$('youtubeHistoryTab').setAttribute('aria-selected',String(youtubeLibraryTab==='history'));
+$('youtubeFavoritesTab').setAttribute('aria-selected',String(youtubeLibraryTab==='favorites'));
+$('youtubeFavoriteCurrent').disabled=!currentYouTubeId;
+$('youtubeFavoriteCurrent').textContent=favorites.some(item=>item.id===currentYouTubeId)?'★ Saved to favorites':'☆ Save current to favorites';
+box.replaceChildren();
+if(!items.length){box.textContent=youtubeLibraryTab==='history'?'Your watched videos will appear here.':'Your favorite videos will appear here.';return;}
+items.forEach(item=>{
+const row=document.createElement('div');row.className='youtube-saved-item';
+const play=document.createElement('button');play.type='button';play.className='youtube-play-link';play.textContent='▶ '+(item.title||'YouTube video · '+item.id);play.onclick=()=>loadYouTubeVideo(item.id,true);
+const favorite=document.createElement('button');favorite.type='button';favorite.textContent=favorites.some(saved=>saved.id===item.id)?'★ Favorited':'☆ Favorite';favorite.onclick=()=>toggleYouTubeFavorite(item);
+const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{writeYouTubeList(youtubeLibraryTab==='favorites'?youtubeFavoritesKey:youtubeHistoryKey,items.filter(saved=>saved.id!==item.id));renderYouTubeList();};
+row.append(play,favorite,remove);box.append(row);
+});
+}
+function loadYouTubeVideo(id,record){
+currentYouTubeId=id;$('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);
+if(record){const history=readYouTubeList(youtubeHistoryKey);const entry={id,title:'YouTube video · '+id,savedAt:Date.now()};writeYouTubeList(youtubeHistoryKey,[entry,...history.filter(item=>item.id!==id)]);}
+renderYouTubeList();
+}
+function toggleYouTubeFavorite(item){
+const favorites=readYouTubeList(youtubeFavoritesKey),existing=favorites.some(saved=>saved.id===item.id);
+writeYouTubeList(youtubeFavoritesKey,existing?favorites.filter(saved=>saved.id!==item.id):[{...item,savedAt:Date.now()},...favorites]);renderYouTubeList();
+}
+$('youtubeHistoryTab').onclick=()=>{youtubeLibraryTab='history';renderYouTubeList();};
+$('youtubeFavoritesTab').onclick=()=>{youtubeLibraryTab='favorites';renderYouTubeList();};
+$('youtubeFavoriteCurrent').onclick=()=>{if(currentYouTubeId)toggleYouTubeFavorite({id:currentYouTubeId,title:'YouTube video · '+currentYouTubeId,savedAt:Date.now()});};
 $('youtubeForm').addEventListener('submit',e=>{
 e.preventDefault();
 const raw=$('youtubeInput').value.trim();
 const match=raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/)||raw.match(/^([A-Za-z0-9_-]{11})$/);
 if(!match){$('statusText').textContent='Enter a valid YouTube URL or 11-character video ID.';return;}
-$('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+match[1];
+loadYouTubeVideo(match[1],true);
 });
+renderYouTubeList();
 function renderBooks(){
 const list=$('bookList');
 list.replaceChildren();
@@ -1111,7 +1170,7 @@ const activeUser=localStorage.getItem('booksForCamSignedIn');if(activeUser)void 
   const mazeRows=['###########','#.........#','#.###.#...#','#...#.#.#.#','###.#...#.#','#...###...#','#.#.....#.#','#.#.###.#.#','#...#.....#','#.........#','###########'];
   function initPacman(){state={map:mazeRows.map(r=>r.split('')),x:1,y:1,ghost:{x:9,y:9},score:0,over:false,steps:0};state.map[1][1]=' ';setStatus('Use arrow keys or touch arrows to collect every dot.');}
   function drawPacman(){$('#pgInfo').textContent=`Pellets: ${state.score}`;$('#pgBoard').innerHTML=grid(11,11,i=>{const r=Math.floor(i/11),c=i%11,v=state.map[r][c],icon=r===state.y&&c===state.x?'😋':r===state.ghost.y&&c===state.ghost.x?'👻':v==='#'?'':'·';return buttonCell(icon,i,v==='#'?'wall':'maze-cell');});$('#pgMobile').innerHTML='<button data-key="arrowup">▲</button><button data-key="arrowleft">◀</button><button data-key="arrowdown">▼</button><button data-key="arrowright">▶</button>';}
-  function pacMove(key){if(state.over)return;const d={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[key];if(!d)return;const x=state.x+d[0],y=state.y+d[1];if(state.map[y]?.[x]&&state.map[y][x]!=='#'){state.x=x;state.y=y;if(state.map[y][x]==='.'){state.score++;state.map[y][x]=' ';}state.steps++;if(state.steps%3===0){const dirs=[[1,0],[-1,0],[0,1],[0,-1]].sort(()=>Math.random()-.5);for(const[dx,dy]of dirs)if(state.map[state.ghost.y+dy]?.[state.ghost.x+dx]&&state.map[state.ghost.y+dy][state.ghost.x+dx]!=='#'){state.ghost.x+=dx;state.ghost.y+=dy;break;}}if(state.x===state.ghost.x&&state.y===state.ghost.y){state.over=true;setStatus('Caught by the ghost! Start a new game.');window.recordArcadeHighScore?.('Pac-Man',state.score);}else if(state.map.every(r=>r=>r!=='.')){state.over=true;setStatus('Maze cleared!');window.recordArcadeHighScore?.('Pac-Man',state.score);}}draw();}
+  function pacMove(key){if(state.over)return;const d={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[key];if(!d)return;const x=state.x+d[0],y=state.y+d[1];if(state.map[y]?.[x]&&state.map[y][x]!=='#'){state.x=x;state.y=y;if(state.map[y][x]==='.'){state.score++;state.map[y][x]=' ';}state.steps++;if(state.steps%3===0){const dirs=[[1,0],[-1,0],[0,1],[0,-1]].sort(()=>Math.random()-.5);for(const[dx,dy]of dirs)if(state.map[state.ghost.y+dy]?.[state.ghost.x+dx]&&state.map[state.ghost.y+dy][state.ghost.x+dx]!=='#'){state.ghost.x+=dx;state.ghost.y+=dy;break;}}if(state.x===state.ghost.x&&state.y===state.ghost.y){state.over=true;setStatus('Caught by the ghost! Start a new game.');window.recordArcadeHighScore?.('Pac-Man',state.score);}else if(state.map.every(r=>r.every(cell=>cell!=='.'))){state.over=true;setStatus('Maze cleared!');window.recordArcadeHighScore?.('Pac-Man',state.score);}}draw();}
   const chessBack=['♜','♞','♝','♛','♚','♝','♞','♜'];
   function initChess(){const b=Array(64).fill('');for(let c=0;c<8;c++){b[c]=chessBack[c].toLowerCase();b[8+c]='p';b[48+c]='P';b[56+c]=chessBack[c];}state={b,turn:'w',selected:null};setStatus('White moves first. Select a piece, then its destination.');}
   function chessSide(p){return p&&p===p.toUpperCase()?'w':p?'b':'';}
