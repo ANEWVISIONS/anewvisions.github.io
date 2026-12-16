@@ -160,8 +160,8 @@ This website is a hands-on milestone documenting what happens when theory meets 
 <section id="userSection" class="hidden">
 <h2>User Panel</h2>
 <div class="notice"><strong id="profileDisplayName">Guest</strong><br><span id="profileUsername">Not signed in</span> <button id="copyUsernameBtn" type="button">Copy username</button></div>
-<div id="userFeatures" class="hidden"><form id="displayNameForm"><h3>Display name</h3><input id="displayNameInput" maxlength="40" placeholder="Display name"><button type="submit">Save display name</button></form><h3>Friends</h3><form id="friendForm"><input id="friendUsername" placeholder="Friend's exact username" required><button type="submit">Add friend</button></form><div id="friendsList"></div><button id="deleteAccountBtn" type="button">Delete account</button><form id="userNewsForm" class="msg-form"><h3>Post news</h3><input id="userNewsTitle" placeholder="Title" required><textarea id="userNewsBody" rows="4" placeholder="Your post" required></textarea><label><input id="userNewsViewMode" type="checkbox"> Show a View button instead of the full post on Home</label><button type="submit">Publish news</button></form><button id="feedbackOpenBtn" type="button">Suggestion / Bug Report</button><form id="feedbackForm" class="msg-form hidden"><h3>Send feedback to Dev Panel</h3><input id="feedbackTitle" placeholder="Subject" required><textarea id="feedbackBody" rows="4" placeholder="Suggestion or bug details" required></textarea><button type="submit">Send feedback</button></form></div>
-<p class="notice">Profiles and messages are stored only in this browser. They are not secure accounts and cannot sync between devices.</p>
+<div id="userFeatures" class="hidden"><form id="displayNameForm"><h3>Display name</h3><input id="displayNameInput" maxlength="40" placeholder="Display name"><button type="submit">Save display name</button></form><h3>Friends</h3><form id="friendForm"><input id="friendUsername" placeholder="Friend's exact username" required><button type="submit">Add friend</button></form><div id="friendsList"></div><h3>Global community members</h3><div id="cloudUsersList" class="mailbox-box" aria-live="polite">Sign in to load community members.</div><button id="deleteAccountBtn" type="button">Delete account</button><form id="userNewsForm" class="msg-form"><h3>Post news</h3><input id="userNewsTitle" placeholder="Title" required><textarea id="userNewsBody" rows="4" placeholder="Your post" required></textarea><label><input id="userNewsViewMode" type="checkbox"> Show a View button instead of the full post on Home</label><button type="submit">Publish news</button></form><button id="feedbackOpenBtn" type="button">Suggestion / Bug Report</button><form id="feedbackForm" class="msg-form hidden"><h3>Send feedback to Dev Panel</h3><input id="feedbackTitle" placeholder="Subject" required><textarea id="feedbackBody" rows="4" placeholder="Suggestion or bug details" required></textarea><button type="submit">Send feedback</button></form></div>
+<p class="notice">Community usernames and messages sync through Supabase and are visible across the site. Password-based accounts, display names, and friends remain local to this browser; they are not cloud sign-ins and cannot be used to log in on another device.</p>
 <div id="authForms">
 <form id="signInForm"><h3>Sign in</h3><input id="signInName" autocomplete="username" placeholder="Username" required><input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required><button type="submit">Sign in</button></form>
 <form id="signUpForm"><h3>Sign up</h3><input id="signUpName" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username" required><input id="signUpPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Choose a password (8+ characters)" required><button type="submit">Sign up</button></form>
@@ -489,6 +489,7 @@ $('userFeatures').classList.toggle('hidden',!current);renderProfile();
 if(current){
 refreshUserMailbox();
 markMailboxRead(current);
+void loadCloudUsers();
 }
 };
 $('userOpenSendBtn').onclick=()=>{
@@ -786,6 +787,7 @@ localStorage.setItem('booksForCamSignedIn',name);
 $('userFeatures').classList.remove('hidden');renderProfile();
 refreshUserMailbox();
 updateUnreadBadges();
+void communityIdentity(name).then(()=>loadCloudUsers()).catch(error=>{$('statusText').textContent='Cloud profile sync failed: '+error.message;});
 }
 $('signOutBtn').onclick=()=>{
 $('authForms').classList.remove('hidden');
@@ -975,6 +977,29 @@ async function communityIdentity(username){
     await supabaseRequest('/rest/v1/community_profiles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:userId,username})});
   }
   return {id:userId,username};
+}
+async function loadCloudUsers(){
+  const box=$('cloudUsersList');
+  if(!box)return;
+  box.textContent='Loading global community members…';
+  try{
+    const profiles=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username&order=username.asc');
+    box.replaceChildren();
+    if(!profiles?.length){box.textContent='No cloud profiles yet.';return;}
+    profiles.forEach(profile=>{
+      const row=document.createElement('div');row.className='dev-game';
+      const name=document.createElement('span');name.textContent='@'+profile.username;
+      row.append(name);
+      if(profile.user_id!==supabaseSession?.user?.id){
+        const message=document.createElement('button');message.type='button';message.textContent='Message';
+        message.onclick=()=>{$('userSendForm').classList.remove('hidden');$('userMsgTo').value=profile.username;$('userMsgBody').focus();};
+        row.append(message);
+      }else{
+        const self=document.createElement('span');self.className='muted';self.textContent='You';row.append(self);
+      }
+      box.append(row);
+    });
+  }catch(error){box.textContent='Global member list unavailable: '+error.message+' Check the community_profiles table and policies.';}
 }
 async function loadCloudNews(){
   try{
