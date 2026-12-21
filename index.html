@@ -592,11 +592,18 @@ try{supabaseSession=JSON.parse(localStorage.getItem(SUPABASE_SESSION_KEY)||'null
 async function supabaseRequest(path,options={},authenticated=true){
 const headers={apikey:SUPABASE_KEY,'Content-Type':'application/json',...(options.headers||{})};
 if(authenticated&&supabaseSession?.access_token)headers.Authorization='Bearer '+supabaseSession.access_token;
-const response=await fetch(SUPABASE_URL+path,{...options,headers});
+const method=(options.method||'GET').toUpperCase(),attempts=method==='GET'?3:1;
+for(let attempt=0;attempt<attempts;attempt++){
+let response;
+try{response=await fetch(SUPABASE_URL+path,{...options,headers});}
+catch(error){if(attempt<attempts-1){await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));continue;}throw error;}
+if([502,503,504].includes(response.status)&&attempt<attempts-1){await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));continue;}
 const text=await response.text();
 let data=null;try{data=text?JSON.parse(text):null;}catch{data=text;}
 if(!response.ok)throw new Error(data?.message||data?.msg||data?.error_description||`Supabase returned ${response.status}`);
 return data;
+}
+throw new Error('Supabase request failed after retries.');
 }
 function saveSupabaseSession(session){
 supabaseSession={...session,expires_at:session.expires_at||Math.floor(Date.now()/1000)+(session.expires_in||3600)};
