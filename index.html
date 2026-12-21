@@ -160,11 +160,11 @@ This website is a hands-on milestone documenting what happens when theory meets 
 <section id="userSection" class="hidden">
 <h2>User Panel</h2>
 <div class="notice"><strong id="profileDisplayName">Guest</strong><br><span id="profileUsername">Not signed in</span> <button id="copyUsernameBtn" type="button">Copy username</button></div>
-<div id="userFeatures" class="hidden"><form id="displayNameForm"><h3>Display name</h3><input id="displayNameInput" maxlength="40" placeholder="Display name"><button type="submit">Save display name</button></form><h3>Friends</h3><form id="friendForm"><input id="friendUsername" placeholder="Friend's exact username" required><button type="submit">Add friend</button></form><div id="friendsList"></div><h3>Global community members</h3><div id="cloudUsersList" class="mailbox-box" aria-live="polite">Sign in to load community members.</div><button id="deleteAccountBtn" type="button">Delete account</button><form id="userNewsForm" class="msg-form"><h3>Post news</h3><input id="userNewsTitle" placeholder="Title" required><textarea id="userNewsBody" rows="4" placeholder="Your post" required></textarea><label><input id="userNewsViewMode" type="checkbox"> Show a View button instead of the full post on Home</label><button type="submit">Publish news</button></form><button id="feedbackOpenBtn" type="button">Suggestion / Bug Report</button><form id="feedbackForm" class="msg-form hidden"><h3>Send feedback to Dev Panel</h3><input id="feedbackTitle" placeholder="Subject" required><textarea id="feedbackBody" rows="4" placeholder="Suggestion or bug details" required></textarea><button type="submit">Send feedback</button></form></div>
-<p class="notice">Community usernames and messages sync through Supabase and are visible across the site. Password-based accounts, display names, and friends remain local to this browser; they are not cloud sign-ins and cannot be used to log in on another device.</p>
+<div id="userFeatures" class="hidden"><form id="displayNameForm"><h3>Display name</h3><input id="displayNameInput" maxlength="40" placeholder="Display name"><button type="submit">Save display name</button></form><h3>Friends</h3><form id="friendForm"><input id="friendUsername" placeholder="Friend's exact username" required><button type="submit">Add friend</button></form><div id="friendsList"></div><h3>Global community members</h3><div id="cloudUsersList" class="mailbox-box" aria-live="polite">Sign in to load community members.</div><button id="deleteAccountBtn" type="button">Request account deletion</button><form id="userNewsForm" class="msg-form"><h3>Post news</h3><input id="userNewsTitle" placeholder="Title" required><textarea id="userNewsBody" rows="4" placeholder="Your post" required></textarea><label><input id="userNewsViewMode" type="checkbox"> Show a View button instead of the full post on Home</label><button type="submit">Publish news</button></form><button id="feedbackOpenBtn" type="button">Suggestion / Bug Report</button><form id="feedbackForm" class="msg-form hidden"><h3>Send feedback to Dev Panel</h3><input id="feedbackTitle" placeholder="Subject" required><textarea id="feedbackBody" rows="4" placeholder="Suggestion or bug details" required></textarea><button type="submit">Send feedback</button></form></div>
+<p class="notice">Accounts use Supabase Auth, so your sign-in works across devices. Use a real email address; Supabase may require email confirmation. Profile, friends, messages, books, and scores sync through Supabase.</p>
 <div id="authForms">
-<form id="signInForm"><h3>Sign in</h3><input id="signInName" autocomplete="username" placeholder="Username" required><input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required><button type="submit">Sign in</button></form>
-<form id="signUpForm"><h3>Sign up</h3><input id="signUpName" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username" required><input id="signUpPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Choose a password (8+ characters)" required><button type="submit">Sign up</button></form>
+<form id="signInForm"><h3>Sign in</h3><input id="signInName" type="email" autocomplete="username" placeholder="Email address" required><input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required><button type="submit">Sign in</button></form>
+<form id="signUpForm"><h3>Create account</h3><input id="signUpName" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username" required><input id="signUpEmail" type="email" autocomplete="email" placeholder="Email address" required><input id="signUpPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Choose a password (8+ characters)" required><button type="submit">Sign up</button></form>
 </div>
 <div id="signedInPanel" class="hidden">
 <p>Signed in as <strong id="signedInName"></strong></p>
@@ -182,20 +182,15 @@ This website is a hands-on milestone documenting what happens when theory meets 
 </section>
 <section id="adminSection" class="hidden">
 <h2>Admin Panel</h2>
-<form id="adminLoginForm" class="admin-card">
-<h3>Admin Sign In</h3>
-<input id="adminUsername" autocomplete="username" placeholder="Admin Username" required>
-<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Admin Password" required>
-<button type="submit">Sign in as Admin</button>
-</form>
+<div id="adminLoginForm" class="admin-card"><h3>Cloud Admin Access</h3><p>Sign in to your account in the User Panel, then authorize its Supabase user UUID with the SQL migration. Admin access is checked by Supabase; there is no shared password in this page.</p></div>
 <div id="adminTools" class="hidden">
- <p class="notice">News is shared through Supabase. Other admin tools and uploads are still stored in this browser.</p>
+ <p class="notice">Admin-managed books, contributors, requests, feedback, games, news, messages, and scores sync through Supabase.</p>
 <h3>Update Requests</h3><div id="updateRequestsInbox" class="mailbox-box"></div>
 <form id="adminNewsForm" class="admin-card"><h3>Publish admin news</h3><input id="adminNewsTitle" placeholder="Title" required><textarea id="adminNewsBody" rows="4" placeholder="News content" required></textarea><label><input id="adminNewsViewMode" type="checkbox"> Show a View button instead of the full post on Home</label><button type="submit">Publish news</button></form>
  <h3>Manage Global News</h3><p class="muted">Global news is stored in Supabase. Posts can be removed by their author or by a cloud-authorized admin.</p><p id="adminCloudRoleStatus" class="notice">Checking this cloud identity’s admin access…</p><div id="adminCloudNewsList" class="mailbox-box"></div>
 <h3>Manage Books</h3><div id="adminBookList"></div>
 <div class="admin-card"><h3>GitHub Source Code</h3><p>Remote source editing is not available from this browser-only page. To edit GitHub without redirecting, this site needs a secure server-side GitHub App or OAuth integration; putting a GitHub token in the page would expose it to visitors.</p></div>
-<div class="admin-card"><h3>Dev Panel</h3><p>Upload one HTML game, or a matching HTML, JS, and CSS set. Games are kept in this browser.</p><label>Game name<input id="devGameName" placeholder="Game name"></label><label>Game files<input id="devGameFiles" type="file" accept=".html,.js,.css,text/html,text/javascript,text/css" multiple></label><button id="devUploadGameBtn" type="button">Upload / Update game</button><div id="devGameList"></div><h3>Bug reports and suggestions</h3><div id="devFeedbackInbox" class="mailbox-box"></div></div>
+<div class="admin-card"><h3>Dev Panel</h3><p>Upload one HTML game, or a matching HTML, JS, and CSS set. Games are stored globally in Supabase.</p><label>Game name<input id="devGameName" placeholder="Game name"></label><label>Game files<input id="devGameFiles" type="file" accept=".html,.js,.css,text/html,text/javascript,text/css" multiple></label><button id="devUploadGameBtn" type="button">Upload / Update game</button><div id="devGameList"></div><h3>Bug reports and suggestions</h3><div id="devFeedbackInbox" class="mailbox-box"></div></div>
 <p>Local browser views: <strong id="localViews">0</strong></p>
 <button id="adminOpenSendBtn" type="button">Send Message</button>
 <button id="adminSignOutBtn" type="button">Admin Sign Out</button>
@@ -226,11 +221,11 @@ This website is a hands-on milestone documenting what happens when theory meets 
 <div id="adminContributorList"></div>
 </div>
 <div class="admin-card">
-<h3>Game High Scores JSON</h3>
-<p class="muted">This editor changes this browser’s local scores. Global scores are protected by Supabase row-level security; global admin editing needs a secure server-side admin role and must not use the publishable key.</p>
-<textarea id="adminGameScores" rows="5"></textarea>
-<button id="adminSaveGameScoresBtn" type="button">Save Game Scores</button>
+<h3>Global Game High Scores</h3>
+<p class="muted">Scores are submitted to Supabase by the games and each player’s best score is kept globally. Scores cannot be edited from this browser.</p>
+<textarea id="adminGameScores" rows="3" readonly>Global scores are saved securely by Supabase.</textarea>
 </div>
+<h3>Account deletion requests</h3><p class="muted">Auth account deletion requires a secure server-side service; requests are stored here for review.</p><div id="adminDeletionRequests" class="mailbox-box"></div>
 </div>
 </section>
 </main>
@@ -250,15 +245,7 @@ let books=[
     {title:'Modern C by Jens Gustedt',href:'https://inria.hal.science/hal-02383654v2/file/modernC.pdf',description:'A detailed guide to modern C programming.',pages:'',printedPages:''},
     {title:'HTML5 Notes for Professionals',href:'https://github.com/nurfawaiq/ebook-collection/blob/main/HTML%20%26%20CSS/HTML5%20Notes%20For%20Professionals.pdf',description:'Reference notes covering HTML5.',pages:'',printedPages:''}
 ];
-try{
-const savedBooks=JSON.parse(localStorage.getItem('booksForCamBookList')||'null');
-if(Array.isArray(savedBooks)&&savedBooks.length)books=savedBooks;
-}catch{}
 let contributors=[{name:'CameronT',score:100}];
-try{
-const savedContrib=JSON.parse(localStorage.getItem('booksForCamContributors')||'null');
-if(Array.isArray(savedContrib)&&savedContrib.length)contributors=savedContrib;
-}catch{}
 $('homeBtn').onclick=()=>{renderHomeNews();renderCloudNews();showPage('ANEWVISION','Welcome to ANEW VISION.','homeSection');};
 $('booksBtn').onclick=()=>{renderBooks();showPage('ANEWVISION Book Library','Reference library loaded.','booksSection');};
 $('updateBtn').onclick=()=>showPage('Update Books','Suggest a book addition.','updateSection');
@@ -343,8 +330,7 @@ tr.append(td);
 body.append(tr);
 });
 }
-let viewCount=(Number(localStorage.getItem('booksForCamLocalViews'))||0)+1;
-localStorage.setItem('booksForCamLocalViews',String(viewCount));
+let viewCount=0;
 let admin=false;
 const msgKey='booksForCamMessages';
 function getMessages(){
@@ -363,17 +349,25 @@ return JSON.parse(localStorage.getItem('booksForCamLocalAccounts')||'{}');
 }catch{return{};}
 }
 function updateUnreadBadges(){
-const all=getMessages();
-const current=localStorage.getItem('booksForCamSignedIn');
-const userUnread=current?all.filter(m=>m.to.toLowerCase()===current.toLowerCase()&&!m.read).length:0;
-const adminUnread=all.filter(m=>m.to.toUpperCase()==='ADMIN'&&!m.read).length;
-const totalUnread=userUnread+adminUnread;
-$('userUnreadBadge').textContent=String(userUnread);
-$('userUnreadBadge').classList.toggle('hidden',userUnread===0);
-$('adminUnreadBadge').textContent=String(adminUnread);
-$('adminUnreadBadge').classList.toggle('hidden',adminUnread===0);
-$('navUnreadBadge').textContent=String(totalUnread);
-$('navUnreadBadge').classList.toggle('hidden',totalUnread===0);
+const all=getMessages(),current=localStorage.getItem('booksForCamSignedIn');
+const userUnread=current?all.filter(message=>message.to.toLowerCase()===current.toLowerCase()&&!message.read).length:0;
+const adminUnread=all.filter(message=>message.to.toUpperCase()==='ADMIN'&&!message.read).length;
+$('userUnreadBadge').textContent=String(userUnread);$('userUnreadBadge').classList.toggle('hidden',userUnread===0);
+$('adminUnreadBadge').textContent=String(adminUnread);$('adminUnreadBadge').classList.toggle('hidden',adminUnread===0);
+$('navUnreadBadge').textContent=String(userUnread+adminUnread);$('navUnreadBadge').classList.toggle('hidden',userUnread+adminUnread===0);
+}
+async function incrementGlobalViews(){try{viewCount=Number(await supabaseRequest('/rest/v1/rpc/increment_site_views',{method:'POST',body:'{}'}))||0;$('localViews').textContent=viewCount.toLocaleString();}catch{$('localViews').textContent='Unavailable';}}
+async function updateCloudUnreadBadges(){
+const userId=supabaseSession?.user?.id;if(!userId)return;
+try{
+const own=await supabaseRequest('/rest/v1/community_messages?select=id&recipient_id=eq.'+encodeURIComponent(userId)+'&read_at=is.null');
+const userUnread=own?.length||0;
+let adminUnread=0;
+if(admin){const inbox=await supabaseRequest('/rest/v1/community_messages?select=id&recipient_name=eq.ADMIN&read_at=is.null');adminUnread=inbox?.length||0;}
+$('userUnreadBadge').textContent=String(userUnread);$('userUnreadBadge').classList.toggle('hidden',userUnread===0);
+$('adminUnreadBadge').textContent=String(adminUnread);$('adminUnreadBadge').classList.toggle('hidden',adminUnread===0);
+$('navUnreadBadge').textContent=String(userUnread+adminUnread);$('navUnreadBadge').classList.toggle('hidden',userUnread+adminUnread===0);
+}catch{}
 }
 function deleteMessageById(id){
 const filtered=getMessages().filter(m=>m.id!==id);
@@ -507,18 +501,11 @@ void loadCloudInbox(sender,'userMailbox');
 }
 });
 $('adminPanelBtn').onclick=()=>{
-showPage('Admin Panel','Admin tools for this browser.','adminSection');
-$('localViews').textContent=viewCount.toLocaleString();
- $('adminTools').classList.toggle('hidden',!admin);
- $('adminLoginForm').classList.toggle('hidden',admin);
- if(admin){
- void refreshCloudAdminStatus();void loadCloudNews();
-refreshAdminMailboxes();
-markMailboxRead('ADMIN');
-renderUpdateRequests();renderAdminBooks();renderDevGames();renderFeedbackInbox();
-}
-renderAdminContributors();
-renderUpdateRequests();renderAdminBooks();renderDevGames();renderFeedbackInbox();renderAdminNews();renderAdminCloudNews();
+showPage('Admin Panel','Checking Supabase admin permissions…','adminSection');
+$('localViews').textContent=viewCount?viewCount.toLocaleString():'Loading global count…';
+void refreshCloudAdminStatus();
+void loadCloudNews();
+void loadGlobalAdminData();
 };
 $('adminOpenSendBtn').onclick=()=>{
 $('adminSendForm').classList.toggle('hidden');
@@ -532,58 +519,30 @@ e.target.reset();$('adminSendForm').classList.add('hidden');
 void loadCloudInbox('ADMIN','adminMailbox');
 }
 });
-$('adminLoginForm').addEventListener('submit',e=>{
-e.preventDefault();
-if($('adminUsername').value.trim()!=='CameronT'||$('adminPassword').value!=='c22345223456T'){
-$('statusText').textContent='Admin username or password is incorrect.';
-return;
-}
-admin=true;
-$('adminLoginForm').classList.add('hidden');
-$('adminTools').classList.remove('hidden');
-$('adminGameScores').value=localStorage.getItem('GlobalHighScores')||'{}';
-refreshAdminMailboxes();
-renderAdminContributors();
- renderAdminNews();
- renderAdminCloudNews();
- void refreshCloudAdminStatus();
- void loadCloudNews();
- markMailboxRead('ADMIN');
- $('statusText').textContent='Admin signed in. Global news management is connected to Supabase.';
-});
 $('adminSignOutBtn').onclick=()=>{
 admin=false;
 $('adminTools').classList.add('hidden');
 $('adminLoginForm').classList.remove('hidden');
 };
-$('adminBookForm').addEventListener('submit',e=>{
+$('adminBookForm').addEventListener('submit',async e=>{
 e.preventDefault();
 if(!admin)return;
 try{
 const url=new URL($('adminBookUrl').value);
-if(!['https:','http:'].includes(url.protocol))throw 0;
-books.push({title:$('adminBookTitle').value.trim(),href:url.href,description:'',pages:'',printedPages:''});
-localStorage.setItem('booksForCamBookList',JSON.stringify(books));
-renderBooks();renderAdminBooks();e.target.reset();
-$('statusText').textContent='Book saved in this browser.';
-}catch{
-$('statusText').textContent='Enter a valid HTTP or HTTPS book URL.';
-}
+if(!['https:','http:'].includes(url.protocol))throw new Error('Enter a valid HTTP or HTTPS book URL.');
+await supabaseRequest('/rest/v1/app_books',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({title:$('adminBookTitle').value.trim(),href:url.href})});
+e.target.reset();await loadGlobalBooks();$('statusText').textContent='Book saved globally.';
+}catch(error){$('statusText').textContent=error.message||'Could not save the book to Supabase.';}
 });
-$('adminContributorForm').addEventListener('submit',e=>{
+$('adminContributorForm').addEventListener('submit',async e=>{
 e.preventDefault();
 if(!admin)return;
 const name=$('adminContributorName').value.trim(),score=Number($('adminContributorScore').value);
 if(!name||!Number.isSafeInteger(score)||score<0)return;
-const prior=contributors.find(x=>x.name.toLowerCase()===name.toLowerCase());
-if(prior){
-prior.name=name;
-prior.score=score;
-}else contributors.push({name,score});
-localStorage.setItem('booksForCamContributors',JSON.stringify(contributors));
-e.target.reset();
-renderAdminContributors();
-$('statusText').textContent='Contributor data saved locally.';
+try{
+await supabaseRequest('/rest/v1/app_contributors?on_conflict=name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({name,score,updated_at:new Date().toISOString()})});
+e.target.reset();await loadGlobalContributors();$('statusText').textContent='Contributor data saved globally.';
+}catch(error){$('statusText').textContent='Could not save contributor: '+error.message;}
 });
 function renderAdminContributors(){
 const box=$('adminContributorList');
@@ -607,12 +566,10 @@ const btn=document.createElement('button');
 btn.type='button';
 btn.textContent='Delete';
 btn.style.margin='0';
-btn.onclick=()=>{
-contributors.splice(i,1);
-localStorage.setItem('booksForCamContributors',JSON.stringify(contributors));
-renderAdminContributors();
-renderRows(contributors);
-$('statusText').textContent='Deleted '+name+'.';
+btn.onclick=async()=>{
+if(!admin)return;
+try{await supabaseRequest('/rest/v1/app_contributors?name=eq.'+encodeURIComponent(name),{method:'DELETE'});await loadGlobalContributors();$('statusText').textContent='Contributor deleted globally.';}
+catch(error){$('statusText').textContent='Could not delete contributor: '+error.message;}
 };
 row.append(label,btn);
 box.append(row);
@@ -651,7 +608,7 @@ async function ensureArcadePlayer(){
 await ensureSupabaseSession();
 const userId=supabaseSession.user.id;
 const rows=await supabaseRequest('/rest/v1/arcade_players?select=player_name&user_id=eq.'+encodeURIComponent(userId));
-if(!rows?.length)throw new Error('No arcade player profile found. Apply the arcade database migration and check its auth.users trigger.');
+if(!rows?.length)throw new Error('No arcade player profile found. Apply the Supabase migration and enable anonymous sign-ins.');
 return {id:userId,name:rows[0].player_name};
 }
 async function refreshGlobalLeaderboard(){
@@ -670,12 +627,12 @@ if(!scores[row.game_id]||score>scores[row.game_id].score)scores[row.game_id]={sc
 globalScoresCache=scores;
 renderGameLeaderboard();
 status.textContent='Connected to the global leaderboard as '+player.name+'.';
-}catch(error){status.textContent='Global leaderboard unavailable: '+error.message+' Local scores remain available in this browser.';}
+}catch(error){status.textContent='Global leaderboard unavailable: '+error.message+' Check the Supabase migration and anonymous sign-in setting.';}
 }
 async function saveGlobalScore(game,score){
 try{
-const player=await ensureArcadePlayer();
-await supabaseRequest('/rest/v1/arcade_scores?on_conflict=game_id%2Cuser_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({game_id:String(game),user_id:player.id,score:Math.floor(score)})});
+await ensureArcadePlayer();
+await supabaseRequest('/rest/v1/rpc/record_arcade_score',{method:'POST',body:JSON.stringify({p_game_id:String(game),p_score:Math.floor(score)})});
 await refreshGlobalLeaderboard();
 }catch(error){const status=$('gameLeaderboardStatus');if(status)status.textContent='Could not sync this score: '+error.message+' Check the migration and Supabase policies.';}
 }
@@ -703,7 +660,7 @@ function renderGameLeaderboard(){
 const body=$('gameLeaderboardRows');
 if(!body)return;
 body.replaceChildren();
-const scores=globalScoresCache||readGlobalHighScores();
+const scores=globalScoresCache||{};
 const rows=Object.entries(scores).map(([game,entry])=>{
 if(typeof entry==='number')return {game,player:'—',score:entry};
 if(entry&&typeof entry==='object')return {game,player:String(entry.player||'—'),score:Number(entry.score)||0};
@@ -715,14 +672,7 @@ rows.forEach(entry=>{const row=document.createElement('tr');[entry.game,entry.pl
 window.recordArcadeHighScore=(game,score)=>{
 score=Number(score);
 if(!Number.isFinite(score)||score<0)return;
-const scores=readGlobalHighScores(),prior=scores[game];
-const priorScore=typeof prior==='number'?prior:(prior&&Number(prior.score))||0;
-if(score<=priorScore){void saveGlobalScore(game,score);return;}
-const player=localStorage.getItem('booksForCamSignedIn')||guestPlayerName(scores);
-scores[game]={score,player};
-try{localStorage.setItem('GlobalHighScores',JSON.stringify(scores));}catch{}
 void saveGlobalScore(game,score);
-renderGameLeaderboard();
 };
 $('gameLeaderboardBtn').onclick=()=>{
 const panel=$('gameLeaderboard');
@@ -731,53 +681,26 @@ renderGameLeaderboard();panel.classList.toggle('hidden',!opening);
 $('gameLeaderboardBtn').setAttribute('aria-expanded',String(opening));
 if(opening)void refreshGlobalLeaderboard();
 };
-$('adminSaveGameScoresBtn').onclick=()=>{
-if(!admin)return;
-try{
-const data=JSON.parse($('adminGameScores').value||'{}');
-if(!data||typeof data!=='object'||Array.isArray(data))throw 0;
-Object.entries(data).forEach(([,entry])=>{if(typeof entry==='number')return;if(!entry||typeof entry!=='object'||!Number.isFinite(Number(entry.score))||Number(entry.score)<0)throw 0;});
-localStorage.setItem('GlobalHighScores',JSON.stringify(data));
-renderGameLeaderboard();
-$('statusText').textContent='Game scores saved locally.';
-}catch{
-$('statusText').textContent='Enter valid JSON: scores may be numbers or {"score": 100, "player": "username"} records.';
-}
-};
+
 $('signUpForm').addEventListener('submit',async e=>{
 e.preventDefault();
-const name=$('signUpName').value.trim(),key=name.toLowerCase(),pw=$('signUpPassword').value;
-let accounts=getAccounts();
-if(name.length<3||name.length>24||key==='cameront'||key==='admin'||accounts[key]){
-$('statusText').textContent=(key==='cameront'||key==='admin')?'That username is reserved.':'Username is invalid or already registered in this browser.';
-return;
-}
+const name=$('signUpName').value.trim(),email=$('signUpEmail').value.trim(),password=$('signUpPassword').value;
+if(name.length<3||name.length>24||!/^[\\w.-]+$/.test(name)){$('statusText').textContent='Use a username 3–24 characters long with letters, numbers, dots, dashes, or underscores.';return;}
 try{
-const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));
-accounts[key]={username:name,passwordHash:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')};
-localStorage.setItem('booksForCamLocalAccounts',JSON.stringify(accounts));
-setSignedIn(name);
-e.target.reset();
-}catch{
-$('statusText').textContent='Secure password hashing is unavailable in this browser.';
-}
+const result=await supabaseRequest('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password,data:{username:name}})},false);
+if(result?.access_token){saveSupabaseSession(result);setSignedIn(name);e.target.reset();$('statusText').textContent='Account created and signed in.';}
+else{$('statusText').textContent='Account created. Check your email to confirm it, then sign in.';e.target.reset();}
+}catch(error){$('statusText').textContent='Sign-up failed: '+error.message;}
 });
 $('signInForm').addEventListener('submit',async e=>{
 e.preventDefault();
-let accounts=getAccounts();
-const key=$('signInName').value.trim().toLowerCase();
 try{
-const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('signInPassword').value));
-const value=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
-if(!accounts[key]||accounts[key].passwordHash!==value){
-$('statusText').textContent='Username or password is incorrect.';
-return;
-}
-setSignedIn(accounts[key].username);
-e.target.reset();
-}catch{
-$('statusText').textContent='Sign-in hashing is unavailable in this browser.';
-}
+const result=await supabaseRequest('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('signInName').value.trim(),password:$('signInPassword').value})},false);
+if(!result?.access_token)throw new Error('Supabase did not return a sign-in session.');
+saveSupabaseSession(result);
+const name=result.user?.user_metadata?.username||result.user?.email?.split('@')[0]||'Member';
+setSignedIn(name);e.target.reset();$('statusText').textContent='Signed in globally as '+name+'.';
+}catch(error){$('statusText').textContent='Sign-in failed: '+error.message;}
 });
 function setSignedIn(name){
 $('authForms').classList.add('hidden');
@@ -785,26 +708,25 @@ $('signedInPanel').classList.remove('hidden');
 $('signedInName').textContent=name;
 localStorage.setItem('booksForCamSignedIn',name);
 $('userFeatures').classList.remove('hidden');renderProfile();
-refreshUserMailbox();
 updateUnreadBadges();
-void communityIdentity(name).then(()=>loadCloudUsers()).catch(error=>{$('statusText').textContent='Cloud profile sync failed: '+error.message;});
+void communityIdentity(name).then(async()=>{await loadCloudProfile();await loadCloudFriends();void loadCloudUsers();void loadCloudInbox(name,'userMailbox');void loadCloudIDEProject();}).catch(error=>{$('statusText').textContent='Cloud profile sync failed: '+error.message;});
 }
-$('signOutBtn').onclick=()=>{
-$('authForms').classList.remove('hidden');
-$('signedInPanel').classList.add('hidden');
-$('userSendForm').classList.add('hidden');
-localStorage.removeItem('booksForCamSignedIn');
-updateUnreadBadges();
+$('signOutBtn').onclick=async()=>{
+try{if(supabaseSession?.access_token)await supabaseRequest('/auth/v1/logout',{method:'POST'},true);}catch{}
+localStorage.removeItem(SUPABASE_SESSION_KEY);supabaseSession=null;
+$('authForms').classList.remove('hidden');$('signedInPanel').classList.add('hidden');$('userSendForm').classList.add('hidden');$('userFeatures').classList.add('hidden');
+localStorage.removeItem('booksForCamSignedIn');admin=false;$('adminTools').classList.add('hidden');$('adminLoginForm').classList.remove('hidden');updateUnreadBadges();
 };
 const remembered=localStorage.getItem('booksForCamSignedIn');
-if(remembered)setSignedIn(remembered);
+if(remembered&&supabaseSession?.access_token)setSignedIn(remembered);
 updateUnreadBadges();
-$('responseForm').addEventListener('submit',e=>{
+$('responseForm').addEventListener('submit',async e=>{
 e.preventDefault();
 const data=Object.fromEntries(new FormData(e.target).entries());
-const requests=readStore('booksForCamUpdateRequests',[]);
-requests.push({id:makeId(),...data,time:new Date().toLocaleString(),status:'pending'});
-writeStore('booksForCamUpdateRequests',requests);e.target.reset();$('requestStatus').textContent='Your request was added to the Admin Panel inbox on this browser.';renderUpdateRequests();
+try{
+await supabaseRequest('/rest/v1/app_book_requests',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:supabaseSession?.user?.id||null,title:data.title,pdf:data.pdf,pages:data.pages||'',printed_pages:data.printedPages||'',description:data.description||'',name:data.name||'Anonymous'})});
+e.target.reset();$('requestStatus').textContent='Your book request was sent to the global Admin Panel inbox.';if(admin)void loadGlobalRequests();
+}catch(error){$('requestStatus').textContent='Could not send the request to Supabase: '+error.message;}
 });
 function readStore(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback;}catch{return fallback;}}
 function writeStore(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{$('statusText').textContent='Browser storage is full; this change could not be saved.';}}
@@ -819,25 +741,38 @@ function renderAdminNews(){renderAdminCloudNews();}
 $('newsBackBtn').onclick=()=>{$('homeBtn').click();};
  $('adminNewsForm').addEventListener('submit',async e=>{e.preventDefault();if(!admin)return;const title=$('adminNewsTitle').value.trim(),body=$('adminNewsBody').value.trim(),viewMode=$('adminNewsViewMode').checked;if(await publishCloudNews(title,body,'ADMIN',viewMode))e.target.reset();});
  $('userNewsForm').addEventListener('submit',async e=>{e.preventDefault();const author=localStorage.getItem('booksForCamSignedIn');if(!author)return;const title=$('userNewsTitle').value.trim(),body=$('userNewsBody').value.trim(),viewMode=$('userNewsViewMode').checked;if(await publishCloudNews(title,body,author,viewMode))e.target.reset();});
-function renderUpdateRequests(){const box=$('updateRequestsInbox');if(!box)return;box.replaceChildren();const list=readStore('booksForCamUpdateRequests',[]).filter(r=>r.status==='pending');if(!list.length){box.textContent='No pending update requests.';return;}list.forEach(req=>{const item=document.createElement('div');item.className='mail-item';const text=document.createElement('p');text.textContent=`${req.title} · ${req.name||'Anonymous'} · ${req.time}\nURL: ${req.pdf}\nPages: ${req.pages||'—'} · Printed: ${req.printedPages||'—'}\n${req.description||''}`;const accept=document.createElement('button');accept.textContent='Accept';accept.onclick=()=>{const existing=books.find(b=>b.title.trim().toLowerCase()===req.title.trim().toLowerCase());if(existing){existing.href=req.pdf;existing.description=req.description||'';existing.pages=req.pages||'';existing.printedPages=req.printedPages||'';}else books.push({title:req.title,href:req.pdf,description:req.description||'',pages:req.pages||'',printedPages:req.printedPages||''});localStorage.setItem('booksForCamBookList',JSON.stringify(books));updateRequestStatus(req.id,'accepted');renderBooks();renderAdminBooks();};const reject=document.createElement('button');reject.textContent='Reject';reject.onclick=()=>{updateRequestStatus(req.id,'rejected');};item.append(text,accept,reject);box.append(item);});}
-function updateRequestStatus(id,status){const list=readStore('booksForCamUpdateRequests',[]);const row=list.find(x=>x.id===id);if(row)row.status=status;writeStore('booksForCamUpdateRequests',list);renderUpdateRequests();}
-function renderAdminBooks(){const box=$('adminBookList');if(!box)return;box.replaceChildren();books.forEach((book,i)=>{const row=document.createElement('div');row.className='dev-game';const label=document.createElement('span');label.textContent=book.title;const del=document.createElement('button');del.textContent='Delete book';del.onclick=()=>{books.splice(i,1);localStorage.setItem('booksForCamBookList',JSON.stringify(books));renderBooks();renderAdminBooks();};row.append(label,del);box.append(row);});}
-$('adminContributorForm').addEventListener('submit',()=>setTimeout(renderHomeNews,0));
+async function loadGlobalRequests(){if(!admin)return;try{const list=await supabaseRequest('/rest/v1/app_book_requests?select=*&status=eq.pending&order=created_at.desc');renderUpdateRequests(list||[]);}catch(error){$('updateRequestsInbox').textContent='Could not load global requests: '+error.message;}}
+function renderUpdateRequests(list=[]){const box=$('updateRequestsInbox');if(!box)return;box.replaceChildren();if(!list.length){box.textContent='No pending global update requests.';return;}list.forEach(req=>{const item=document.createElement('div');item.className='mail-item';const text=document.createElement('p');text.textContent=`${req.title} · ${req.name||'Anonymous'} · ${new Date(req.created_at).toLocaleString()}\nURL: ${req.pdf}\nPages: ${req.pages||'—'} · Printed: ${req.printed_pages||'—'}\n${req.description||''}`;const accept=document.createElement('button');accept.textContent='Accept';accept.onclick=async()=>{try{const existing=books.find(b=>b.title.trim().toLowerCase()===req.title.trim().toLowerCase());const payload={title:req.title,href:req.pdf,description:req.description||'',pages:req.pages||'',printed_pages:req.printed_pages||''};if(existing)await supabaseRequest('/rest/v1/app_books?title=eq.'+encodeURIComponent(existing.title),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(payload)});else await supabaseRequest('/rest/v1/app_books',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(payload)});await updateRequestStatus(req.id,'accepted');await loadGlobalBooks();}catch(error){$('statusText').textContent='Could not accept request: '+error.message;}};const reject=document.createElement('button');reject.textContent='Reject';reject.onclick=()=>void updateRequestStatus(req.id,'rejected');item.append(text,accept,reject);box.append(item);});}
+async function updateRequestStatus(id,status){try{await supabaseRequest('/rest/v1/app_book_requests?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status})});await loadGlobalRequests();}catch(error){$('statusText').textContent='Could not update request: '+error.message;}}
+function renderAdminBooks(){const box=$('adminBookList');if(!box)return;box.replaceChildren();books.forEach(book=>{const row=document.createElement('div');row.className='dev-game';const label=document.createElement('span');label.textContent=book.title;const del=document.createElement('button');del.textContent='Delete book';del.onclick=async()=>{try{await supabaseRequest('/rest/v1/app_books?id=eq.'+encodeURIComponent(book.id),{method:'DELETE'});await loadGlobalBooks();}catch(error){$('statusText').textContent='Could not delete book: '+error.message;}};row.append(label,del);box.append(row);});}
+async function loadGlobalBooks(){try{const rows=await supabaseRequest('/rest/v1/app_books?select=id,title,href,description,pages,printed_pages&order=title.asc');if(rows?.length){books=rows.map(row=>({id:row.id,title:row.title,href:row.href,description:row.description||'',pages:row.pages||'',printedPages:row.printed_pages||''}));renderBooks();renderAdminBooks();}}catch(error){$('statusText').textContent='Global books unavailable: '+error.message;}}
+async function loadGlobalContributors(){try{const rows=await supabaseRequest('/rest/v1/app_contributors?select=name,score&order=score.desc');if(rows){contributors=rows;renderRows(contributors);renderAdminContributors();}}catch(error){$('statusText').textContent='Global contributors unavailable: '+error.message;}}
+async function loadGlobalAdminData(){if(!admin)return;await Promise.all([loadGlobalBooks(),loadGlobalContributors(),loadGlobalRequests(),loadGlobalFeedback(),loadGlobalGames(),loadDeletionRequests()]);}
+
 $('feedbackOpenBtn').onclick=()=>$('feedbackForm').classList.toggle('hidden');
-$('feedbackForm').addEventListener('submit',e=>{e.preventDefault();const user=localStorage.getItem('booksForCamSignedIn');if(!user)return;const list=readStore('booksForCamDevFeedback',[]);list.push({id:makeId(),author:user,title:$('feedbackTitle').value.trim(),body:$('feedbackBody').value.trim(),time:new Date().toLocaleString()});writeStore('booksForCamDevFeedback',list);e.target.reset();e.target.classList.add('hidden');$('statusText').textContent='Feedback sent to the Dev Panel inbox on this browser.';});
-function renderFeedbackInbox(){const box=$('devFeedbackInbox');if(!box)return;box.replaceChildren();const list=readStore('booksForCamDevFeedback',[]);if(!list.length){box.textContent='No feedback yet.';return;}list.slice().reverse().forEach(f=>{const p=document.createElement('p');p.className='mail-item';p.textContent=`${f.title} · ${f.author} · ${f.time}\n${f.body}`;box.append(p);});}
-function renderProfile(){const name=localStorage.getItem('booksForCamSignedIn');$('profileUsername').textContent=name?`@${name}`:'Not signed in';const account=name?getAccounts()[name.toLowerCase()]:null;const display=account?.displayName||name||'Guest';$('profileDisplayName').textContent=display;$('displayNameInput').value=account?.displayName||'';renderFriends();}
+$('feedbackForm').addEventListener('submit',async e=>{e.preventDefault();const user=localStorage.getItem('booksForCamSignedIn');if(!user||!supabaseSession?.user?.id)return;try{await supabaseRequest('/rest/v1/app_feedback',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:supabaseSession.user.id,author:user,title:$('feedbackTitle').value.trim(),body:$('feedbackBody').value.trim()})});e.target.reset();e.target.classList.add('hidden');$('statusText').textContent='Feedback sent to the global Dev Panel inbox.';}catch(error){$('statusText').textContent='Could not send feedback: '+error.message;}});
+async function loadGlobalFeedback(){if(!admin)return;const box=$('devFeedbackInbox');try{const list=await supabaseRequest('/rest/v1/app_feedback?select=*&order=created_at.desc');box.replaceChildren();if(!list.length){box.textContent='No global feedback yet.';return;}list.forEach(f=>{const p=document.createElement('p');p.className='mail-item';p.textContent=`${f.title} · ${f.author} · ${new Date(f.created_at).toLocaleString()}\n${f.body}`;box.append(p);});}catch(error){box.textContent='Could not load global feedback: '+error.message;}}
+async function loadDeletionRequests(){if(!admin)return;const box=$('adminDeletionRequests');try{const requests=await supabaseRequest('/rest/v1/app_account_deletion_requests?select=id,user_id,username,status,created_at&status=eq.pending&order=created_at.asc');box.replaceChildren();if(!requests.length){box.textContent='No pending account deletion requests.';return;}requests.forEach(request=>{const row=document.createElement('div');row.className='mail-item';const details=document.createElement('p');details.textContent=`${request.username} · ${request.user_id} · ${new Date(request.created_at).toLocaleString()}`;const note=document.createElement('p');note.className='muted';note.textContent='Actual Auth-user deletion must be completed through a secure server-side service.';const done=document.createElement('button');done.type='button';done.textContent='Mark resolved';done.onclick=async()=>{try{await supabaseRequest('/rest/v1/app_account_deletion_requests?id=eq.'+encodeURIComponent(request.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'resolved'})});await loadDeletionRequests();}catch(error){$('statusText').textContent='Could not update deletion request: '+error.message;}};row.append(details,note,done);box.append(row);});}catch(error){box.textContent='Could not load deletion requests: '+error.message;}}
+function renderFeedbackInbox(){const box=$('devFeedbackInbox');if(box&&!admin)box.textContent='Sign in with cloud admin access to load feedback.';}
+let cloudProfile=null,cloudFriends=[];
+function renderProfile(){const name=localStorage.getItem('booksForCamSignedIn');$('profileUsername').textContent=name?`@${name}`:'Not signed in';$('profileDisplayName').textContent=cloudProfile?.display_name||name||'Guest';$('displayNameInput').value=cloudProfile?.display_name||'';renderFriends();}
+async function loadCloudProfile(){const userId=supabaseSession?.user?.id;if(!userId)return;const rows=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username,display_name&user_id=eq.'+encodeURIComponent(userId));cloudProfile=rows?.[0]||null;renderProfile();}
 $('copyUsernameBtn').onclick=async()=>{const name=localStorage.getItem('booksForCamSignedIn');if(!name)return;try{await navigator.clipboard.writeText(name);$('statusText').textContent='Username copied.';}catch{$('statusText').textContent='Clipboard access unavailable.';}};
-$('displayNameForm').addEventListener('submit',e=>{e.preventDefault();const name=localStorage.getItem('booksForCamSignedIn');if(!name)return;const accounts=getAccounts(),account=accounts[name.toLowerCase()];if(account){account.displayName=$('displayNameInput').value.trim();writeStore('booksForCamLocalAccounts',accounts);renderProfile();}});
-function renderFriends(){const box=$('friendsList');if(!box)return;box.replaceChildren();const user=localStorage.getItem('booksForCamSignedIn');if(!user)return;const friends=readStore(`booksForCamFriends:${user.toLowerCase()}`,[]);if(!friends.length){box.textContent='No friends added yet.';return;}friends.forEach(username=>{const p=document.createElement('p');p.textContent='@'+username;box.append(p);});}
-$('friendForm').addEventListener('submit',e=>{e.preventDefault();const user=localStorage.getItem('booksForCamSignedIn'),target=$('friendUsername').value.trim();if(!user||!target)return;const accounts=getAccounts();if(target.toLowerCase()===user.toLowerCase()||!accounts[target.toLowerCase()]){$('statusText').textContent='Enter a registered username (not a display name).';return;}const key=`booksForCamFriends:${user.toLowerCase()}`,friends=readStore(key,[]);if(!friends.some(x=>x.toLowerCase()===target.toLowerCase()))friends.push(accounts[target.toLowerCase()].username);writeStore(key,friends);e.target.reset();renderFriends();});
-$('deleteAccountBtn').onclick=()=>{const user=localStorage.getItem('booksForCamSignedIn');if(!user||!confirm('Delete this browser-local account and sign out?'))return;const accounts=getAccounts();delete accounts[user.toLowerCase()];writeStore('booksForCamLocalAccounts',accounts);localStorage.removeItem('booksForCamSignedIn');$('authForms').classList.remove('hidden');$('signedInPanel').classList.add('hidden');$('userFeatures').classList.add('hidden');updateUnreadBadges();$('statusText').textContent='Account deleted from this browser.';};
+$('displayNameForm').addEventListener('submit',async e=>{e.preventDefault();const userId=supabaseSession?.user?.id;if(!userId)return;const display_name=$('displayNameInput').value.trim().slice(0,40);try{await supabaseRequest('/rest/v1/community_profiles?user_id=eq.'+encodeURIComponent(userId),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({display_name})});await loadCloudProfile();$('statusText').textContent='Display name saved globally.';}catch(error){$('statusText').textContent='Could not save display name: '+error.message;}});
+async function loadCloudFriends(){const userId=supabaseSession?.user?.id;if(!userId)return;const box=$('friendsList');box.textContent='Loading friends…';try{const edges=await supabaseRequest('/rest/v1/app_friends?select=friend_id&user_id=eq.'+encodeURIComponent(userId));const ids=(edges||[]).map(edge=>edge.friend_id);if(!ids.length){cloudFriends=[];renderFriends();return;}cloudFriends=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username,display_name&user_id=in.('+ids.map(encodeURIComponent).join(',')+')')||[];renderFriends();}catch(error){box.textContent='Could not load global friends: '+error.message;}}
+function renderFriends(){const box=$('friendsList');if(!box)return;box.replaceChildren();if(!supabaseSession?.user?.id)return;if(!cloudFriends.length){box.textContent='No friends added yet.';return;}cloudFriends.forEach(friend=>{const row=document.createElement('div');row.className='dev-game';const label=document.createElement('span');label.textContent='@'+friend.username+(friend.display_name?' · '+friend.display_name:'');const message=document.createElement('button');message.type='button';message.textContent='Message';message.onclick=()=>{$('userSendForm').classList.remove('hidden');$('userMsgTo').value=friend.username;$('userMsgBody').focus();};const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=async()=>{try{await supabaseRequest('/rest/v1/app_friends?user_id=eq.'+encodeURIComponent(supabaseSession.user.id)+'&friend_id=eq.'+encodeURIComponent(friend.user_id),{method:'DELETE'});await loadCloudFriends();}catch(error){$('statusText').textContent='Could not remove friend: '+error.message;}};row.append(label,message,remove);box.append(row);});}
+$('friendForm').addEventListener('submit',async e=>{e.preventDefault();const userId=supabaseSession?.user?.id,target=$('friendUsername').value.trim();if(!userId||!target)return;try{const matches=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username&username=ilike.'+encodeURIComponent(target));const friend=matches?.[0];if(!friend||friend.user_id===userId){$('statusText').textContent='Enter another registered global username.';return;}await supabaseRequest('/rest/v1/app_friends',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_id:userId,friend_id:friend.user_id})});e.target.reset();await loadCloudFriends();$('statusText').textContent='Friend added globally.';}catch(error){$('statusText').textContent='Could not add friend: '+error.message;}});
+$('deleteAccountBtn').onclick=async()=>{const user=localStorage.getItem('booksForCamSignedIn'),userId=supabaseSession?.user?.id;if(!user||!userId||!confirm('Send a global request asking an administrator to delete this account?'))return;try{await supabaseRequest('/rest/v1/app_account_deletion_requests',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:userId,username:user})});$('statusText').textContent='Account deletion request sent globally. Auth account deletion must be completed securely by an administrator.';}catch(error){$('statusText').textContent='Could not submit deletion request: '+error.message;}};
 const devGamesKey='booksForCamUploadedGames';
-function renderDevGames(){const box=$('devGameList');if(!box)return;box.replaceChildren();const games=readStore(devGamesKey,[]);if(!games.length){box.textContent='No uploaded games.';return;}games.forEach((g,i)=>{const row=document.createElement('div');row.className='dev-game';const label=document.createElement('span');label.textContent=g.name;const play=document.createElement('button');play.textContent='Play';play.onclick=()=>{const panel=$('uploadedGameView');if(!panel){const p=document.createElement('section');p.id='uploadedGameView';p.className='game-panel';p.innerHTML='<button type="button" id="closeUploadedGame">← Back to Games</button><div id="uploadedGameFrame"></div>';$('gamesSection').append(p);$('closeUploadedGame').onclick=()=>p.classList.add('hidden');}const p=$('uploadedGameView');p.classList.remove('hidden');$('uploadedGameFrame').replaceChildren();const frame=document.createElement('iframe');frame.title=g.name;frame.sandbox='allow-scripts';frame.srcdoc=g.html;$('uploadedGameFrame').append(frame);showPage(g.name,'Uploaded game.','gamesSection');};const del=document.createElement('button');del.textContent='Delete';del.onclick=()=>{games.splice(i,1);writeStore(devGamesKey,games);renderDevGames();renderUploadedGameChoices();};row.append(label,play,del);box.append(row);});renderUploadedGameChoices();}
-function renderUploadedGameChoices(){const box=$('gameChoices');if(!box)return;box.querySelectorAll('[data-uploaded-game]').forEach(b=>b.remove());readStore(devGamesKey,[]).forEach(g=>{const b=document.createElement('button');b.dataset.uploadedGame=g.id;b.textContent=g.name;b.onclick=()=>{const game=readStore(devGamesKey,[]).find(x=>x.id===g.id);if(!game)return;let view=$('uploadedGameView');if(!view){view=document.createElement('section');view.id='uploadedGameView';view.className='game-panel';view.innerHTML='<button type="button" id="closeUploadedGame">← Back to Games</button><div id="uploadedGameFrame"></div>';$('gamesSection').append(view);$('closeUploadedGame').onclick=()=>view.classList.add('hidden');}view.classList.remove('hidden');const frame=document.createElement('iframe');frame.title=game.name;frame.sandbox='allow-scripts';frame.srcdoc=game.html;$('uploadedGameFrame').replaceChildren(frame);showPage(game.name,'Uploaded game.','gamesSection');};box.append(b);});}
-$('devUploadGameBtn').onclick=async()=>{if(!admin)return;const chosen=Array.from($('devGameFiles').files||[]),name=$('devGameName').value.trim();if(!name||!chosen.length){$('statusText').textContent='Enter a game name and choose game files.';return;}if(chosen.some(f=>!f.name.toLowerCase().endsWith('.html')&&!f.name.toLowerCase().endsWith('.js')&&!f.name.toLowerCase().endsWith('.css'))){$('statusText').textContent='Only HTML, JS, and CSS files are supported.';return;}const htmlFile=chosen.find(f=>f.name.toLowerCase().endsWith('.html'));if(!htmlFile||chosen.filter(f=>f.name.toLowerCase().endsWith('.html')).length!==1){$('statusText').textContent='Choose one HTML file and optionally one JS and one CSS file.';return;}let html=await htmlFile.text();const cssFile=chosen.find(f=>f.name.toLowerCase().endsWith('.css')),jsFile=chosen.find(f=>f.name.toLowerCase().endsWith('.js'));if(chosen.filter(f=>f.name.toLowerCase().endsWith('.css')).length>1||chosen.filter(f=>f.name.toLowerCase().endsWith('.js')).length>1){$('statusText').textContent='Upload at most one CSS and one JS file.';return;}if(cssFile){const css=await cssFile.text(),tag='<style>\\n'+css+'\\n</style>';html=/<\/head>/i.test(html)?html.replace(/<\/head>/i,tag+'</head>'):tag+html;}if(jsFile){const js=await jsFile.text(),tag='<scr'+'ipt>\\n'+js+'\\n</scr'+'ipt>';html=/<\/body>/i.test(html)?html.replace(/<\/body>/i,tag+'</body>'):html+tag;}const games=readStore(devGamesKey,[]),existing=games.find(g=>g.name.toLowerCase()===name.toLowerCase());if(existing)existing.html=html;else games.push({id:makeId(),name,html});writeStore(devGamesKey,games);$('devGameName').value='';$('devGameFiles').value='';renderDevGames();$('statusText').textContent='Game uploaded or updated in this browser.';};
+let globalGames=[];
+function playUploadedGame(game){let view=$('uploadedGameView');if(!view){view=document.createElement('section');view.id='uploadedGameView';view.className='game-panel';view.innerHTML='<button type="button" id="closeUploadedGame">← Back to Games</button><div id="uploadedGameFrame"></div>';$('gamesSection').append(view);$('closeUploadedGame').onclick=()=>view.classList.add('hidden');}view.classList.remove('hidden');const frame=document.createElement('iframe');frame.title=game.name;frame.sandbox='allow-scripts';frame.srcdoc=game.html;$('uploadedGameFrame').replaceChildren(frame);showPage(game.name,'Global uploaded game.','gamesSection');}
+async function loadGlobalGames(){try{globalGames=await supabaseRequest('/rest/v1/app_uploaded_games?select=id,name,html,created_at&order=name.asc')||[];renderDevGames();renderUploadedGameChoices();}catch(error){$('devGameList').textContent='Could not load global games: '+error.message;}}
+function renderDevGames(){const box=$('devGameList');if(!box)return;box.replaceChildren();if(!globalGames.length){box.textContent='No globally uploaded games yet.';renderUploadedGameChoices();return;}globalGames.forEach(game=>{const row=document.createElement('div');row.className='dev-game';const label=document.createElement('span');label.textContent=game.name;const play=document.createElement('button');play.type='button';play.textContent='Play';play.onclick=()=>playUploadedGame(game);const del=document.createElement('button');del.type='button';del.textContent='Delete';del.onclick=async()=>{if(!admin)return;try{await supabaseRequest('/rest/v1/app_uploaded_games?id=eq.'+encodeURIComponent(game.id),{method:'DELETE'});await loadGlobalGames();$('statusText').textContent='Game deleted globally.';}catch(error){$('statusText').textContent='Could not delete game: '+error.message;}};row.append(label,play,del);box.append(row);});renderUploadedGameChoices();}
+function renderUploadedGameChoices(){const box=$('gameChoices');if(!box)return;box.querySelectorAll('[data-uploaded-game]').forEach(button=>button.remove());globalGames.forEach(game=>{const button=document.createElement('button');button.type='button';button.dataset.uploadedGame=game.id;button.textContent=game.name;button.onclick=()=>playUploadedGame(game);box.append(button);});}
+$('devUploadGameBtn').onclick=async()=>{if(!admin)return;const chosen=Array.from($('devGameFiles').files||[]),name=$('devGameName').value.trim();if(!name||!chosen.length){$('statusText').textContent='Enter a game name and choose game files.';return;}if(chosen.some(f=>!f.name.toLowerCase().endsWith('.html')&&!f.name.toLowerCase().endsWith('.js')&&!f.name.toLowerCase().endsWith('.css'))){$('statusText').textContent='Only HTML, JS, and CSS files are supported.';return;}const htmlFile=chosen.find(f=>f.name.toLowerCase().endsWith('.html'));if(!htmlFile||chosen.filter(f=>f.name.toLowerCase().endsWith('.html')).length!==1){$('statusText').textContent='Choose one HTML file and optionally one JS and one CSS file.';return;}let html=await htmlFile.text();const cssFile=chosen.find(f=>f.name.toLowerCase().endsWith('.css')),jsFile=chosen.find(f=>f.name.toLowerCase().endsWith('.js'));if(chosen.filter(f=>f.name.toLowerCase().endsWith('.css')).length>1||chosen.filter(f=>f.name.toLowerCase().endsWith('.js')).length>1){$('statusText').textContent='Upload at most one CSS and one JS file.';return;}if(cssFile){const css=await cssFile.text(),tag='<style>\\n'+css+'\\n</style>';html=/<\/head>/i.test(html)?html.replace(/<\/head>/i,tag+'</head>'):tag+html;}if(jsFile){const js=await jsFile.text(),tag='<scr'+'ipt>\\n'+js+'\\n</scr'+'ipt>';html=/<\/body>/i.test(html)?html.replace(/<\/body>/i,tag+'</body>'):html+tag;}try{await supabaseRequest('/rest/v1/app_uploaded_games?on_conflict=name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({name,html})});$('devGameName').value='';$('devGameFiles').value='';await loadGlobalGames();$('statusText').textContent='Game uploaded or updated globally.';}catch(error){$('statusText').textContent='Could not save game globally: '+error.message;}};
 renderHomeNews();renderBooks();renderAdminBooks();renderUpdateRequests();renderDevGames();renderFeedbackInbox();renderGameLeaderboard();
 const filesKey='booksForCamIDEFiles';
+let cloudProjectLoaded=false,cloudProjectSaveTimer=0;
 const defaults=[{name:'index.html',language:'html',content:'<!doctype html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>My project</title>\n</head>\n<body>\n  <h1>Hello, world!</h1>\n  <p>Edit the project files, then run the preview.</p>\n</body>\n</html>'},{name:'style.css',language:'css',content:'body { font-family: system-ui, sans-serif; padding: 2rem; color: #202734; }\nh1 { color: #1769d2; }'},{name:'app.js',language:'javascript',content:"document.querySelector('h1')?.addEventListener('click', () => {\n  document.querySelector('h1').textContent = 'It works!';\n});"}];
 let files=defaults;
 try{
@@ -848,11 +783,22 @@ let active=0;
 const snippets={'python-tkinter':'import tkinter as tk\n\nroot = tk.Tk()\nroot.title("Hello from Tkinter")\ntk.Label(root, text="Tkinter needs a local Python desktop runtime.").pack(padx=20, pady=20)\nroot.mainloop()\n','python-json':'import json\n\ndata = {"message": "Hello, world!"}\nprint(json.dumps(data, indent=2))\n','java-main':'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n','c23-main':'#include <stdio.h>\n\nint main(void) {\n    puts("Hello, world!");\n    return 0;\n}\n'};
 function persistFiles(){
 files[active].content=$('codeEditor').value;
-try{
-localStorage.setItem(filesKey,JSON.stringify(files));
-}catch{
-$('compilerStatus').textContent='Browser storage is full; edits remain only for this session.';
+try{localStorage.setItem(filesKey,JSON.stringify(files));}catch{$('compilerStatus').textContent='Browser storage is full; edits remain only for this session.';}
+if(cloudProjectLoaded&&supabaseSession?.user?.id){clearTimeout(cloudProjectSaveTimer);cloudProjectSaveTimer=setTimeout(()=>void saveCloudIDEProject(),600);}
 }
+async function loadCloudIDEProject(){
+const userId=supabaseSession?.user?.id;if(!userId)return;
+try{
+const rows=await supabaseRequest('/rest/v1/app_user_projects?select=project_data&user_id=eq.'+encodeURIComponent(userId));
+if(rows?.[0]?.project_data&&Array.isArray(rows[0].project_data)&&rows[0].project_data.length&&rows[0].project_data.every(file=>file&&typeof file.name==='string'&&typeof file.content==='string')){files=rows[0].project_data;active=0;paintFiles();try{localStorage.setItem(filesKey,JSON.stringify(files));}catch{}}
+cloudProjectLoaded=true;
+if(!rows?.length||!Array.isArray(rows[0]?.project_data)||!rows[0].project_data.length)await saveCloudIDEProject();
+$('compilerStatus').textContent='Project files are synced to your Supabase account.';
+}catch(error){cloudProjectLoaded=false;$('compilerStatus').textContent='Cloud project sync unavailable: '+error.message+' Local editing still works.';}
+}
+async function saveCloudIDEProject(){
+const userId=supabaseSession?.user?.id;if(!userId||!cloudProjectLoaded)return;
+try{await supabaseRequest('/rest/v1/app_user_projects?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:userId,project_data:files,updated_at:new Date().toISOString()})});$('compilerStatus').textContent='Project changes synced to Supabase.';}catch(error){$('compilerStatus').textContent='Cloud project save failed: '+error.message;}
 }
 function paintFiles(){
 const list=$('fileList');
@@ -968,13 +914,13 @@ let canManageCloudNews=false;
 async function communityIdentity(username){
   await ensureSupabaseSession();
   const userId=supabaseSession.user.id;
-  const rows=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username&user_id=eq.'+encodeURIComponent(userId));
+  const rows=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username,display_name&user_id=eq.'+encodeURIComponent(userId));
   if(rows?.length){
     if(rows[0].username!==username){
       await supabaseRequest('/rest/v1/community_profiles?user_id=eq.'+encodeURIComponent(userId),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({username})});
     }
   }else{
-    await supabaseRequest('/rest/v1/community_profiles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:userId,username})});
+    await supabaseRequest('/rest/v1/community_profiles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:userId,username,display_name:''})});
   }
   return {id:userId,username};
 }
@@ -983,12 +929,12 @@ async function loadCloudUsers(){
   if(!box)return;
   box.textContent='Loading global community members…';
   try{
-    const profiles=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username&order=username.asc');
+    const profiles=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username,display_name&order=username.asc');
     box.replaceChildren();
     if(!profiles?.length){box.textContent='No cloud profiles yet.';return;}
     profiles.forEach(profile=>{
       const row=document.createElement('div');row.className='dev-game';
-      const name=document.createElement('span');name.textContent='@'+profile.username;
+      const name=document.createElement('span');name.textContent='@'+profile.username+(profile.display_name?' · '+profile.display_name:'');
       row.append(name);
       if(profile.user_id!==supabaseSession?.user?.id){
         const message=document.createElement('button');message.type='button';message.textContent='Message';
@@ -1083,13 +1029,15 @@ function renderAdminCloudNews(){
  async function refreshCloudAdminStatus(){
    const status=$('adminCloudRoleStatus');
    if(!status)return;
-   canManageCloudNews=false;
+   canManageCloudNews=false;admin=false;
    try{
      await ensureSupabaseSession();
      const result=await supabaseRequest('/rest/v1/rpc/community_is_admin',{method:'POST',body:'{}'});
-     canManageCloudNews=result===true;
-     status.textContent=canManageCloudNews?'Cloud admin access is active. You can delete any global news post.':'This cloud identity is not yet authorized as a global admin. To grant access, add this UUID in Supabase: '+supabaseSession.user.id;
-   }catch(error){status.textContent='Cloud admin access could not be checked: '+error.message+' Apply the updated supabase.sql schema.';}
+     canManageCloudNews=result===true;admin=canManageCloudNews;
+     status.textContent=admin?'Cloud admin access is active. Global admin tools are enabled.':'Not authorized as an admin. Sign in to the intended account in the User Panel, then add this UUID to public.app_admins using the SQL migration: '+supabaseSession.user.id;
+     $('adminTools').classList.toggle('hidden',!admin);$('adminLoginForm').classList.toggle('hidden',admin);
+     if(admin){$('adminGameScores').value='Global scores are saved securely by Supabase.';await loadGlobalAdminData();void loadCloudInbox('ADMIN','adminMailbox');void updateCloudUnreadBadges();}
+   }catch(error){status.textContent='Cloud admin access could not be checked: '+error.message+' Apply supabase.sql in Supabase.';}
    renderAdminCloudNews();
  }
 async function deleteCloudNews(id){
@@ -1104,8 +1052,8 @@ async function deleteCloudNews(id){
 }
 async function publishCloudNews(title,body,author,viewMode){
    try{
-     const identity=await communityIdentity(author);
-     await supabaseRequest('/rest/v1/community_news',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({author_id:identity.id,author,title,body,view_mode:viewMode})});
+     const identity=await communityIdentity(author==='ADMIN'?(localStorage.getItem('booksForCamSignedIn')||'ADMIN'):author);
+      await supabaseRequest('/rest/v1/community_news',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({author_id:identity.id,author,title,body,view_mode:viewMode})});
      await loadCloudNews();
      $('statusText').textContent='News published globally.';
      return true;
@@ -1115,19 +1063,23 @@ async function loadCloudInbox(username=localStorage.getItem('booksForCamSignedIn
   if(!username)return;
   const box=$(boxId);if(!box)return;
   try{
-    const identity=await communityIdentity(username);
-    cloudInbox=await supabaseRequest('/rest/v1/community_messages?select=id,sender_id,recipient_id,sender_name,recipient_name,body,created_at,read_at&recipient_id=eq.'+encodeURIComponent(identity.id)+'&order=created_at.desc')||[];
-    renderCloudInbox(identity.id,box);
-    const unread=cloudInbox.filter(m=>!m.read_at);
+    const identity=boxId==='adminMailbox'?null:await communityIdentity(username);
+    const filter=boxId==='adminMailbox'?'recipient_name=eq.ADMIN':'recipient_id=eq.'+encodeURIComponent(identity.id);
+    if(boxId==='adminMailbox'&&!admin){box.textContent='Admin permissions are required.';return;}
+    cloudInbox=await supabaseRequest('/rest/v1/community_messages?select=id,sender_id,recipient_id,sender_name,recipient_name,body,created_at,read_at&'+filter+'&order=created_at.desc')||[];
+    renderCloudInbox(boxId==='adminMailbox'?supabaseSession.user.id:identity.id,box,boxId);
+    const unread=cloudInbox.filter(message=>!message.read_at);
     if(unread.length){
       const readAt=new Date().toISOString();
-      await supabaseRequest('/rest/v1/community_messages?recipient_id=eq.'+encodeURIComponent(identity.id)+'&read_at=is.null',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({read_at:readAt})});
-      cloudInbox.forEach(m=>{if(!m.read_at)m.read_at=readAt;});
-      renderCloudInbox(identity.id,box);
+      const readFilter=boxId==='adminMailbox'?'recipient_name=eq.ADMIN&read_at=is.null':'recipient_id=eq.'+encodeURIComponent(identity.id)+'&read_at=is.null';
+      await supabaseRequest('/rest/v1/community_messages?'+readFilter,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({read_at:readAt})});
+      cloudInbox.forEach(message=>{if(!message.read_at)message.read_at=readAt;});
+      renderCloudInbox(boxId==='adminMailbox'?supabaseSession.user.id:identity.id,box,boxId);
     }
-  }catch(error){box.textContent='Global messages unavailable: '+error.message+' Check anonymous sign-in and apply supabase.sql.';}
+    void updateCloudUnreadBadges();
+  }catch(error){box.textContent='Global messages unavailable: '+error.message+' Check anonymous sign-in and the Supabase migration.';}
 }
-function renderCloudInbox(userId,box=$('userMailbox')){
+function renderCloudInbox(userId,box=$('userMailbox'),boxId='userMailbox'){
   if(!box)return;
   box.replaceChildren();
   if(!cloudInbox.length){box.textContent='No global messages yet.';return;}
@@ -1136,26 +1088,31 @@ function renderCloudInbox(userId,box=$('userMailbox')){
     const meta=document.createElement('div');meta.className='mail-meta';meta.textContent=`From: ${message.sender_name} · ${new Date(message.created_at).toLocaleString()} · Cloud`;
     const body=document.createElement('div');body.textContent=message.body;
     const actions=document.createElement('div');actions.className='mail-actions';
-    const reply=document.createElement('button');reply.type='button';reply.textContent='Reply';reply.onclick=()=>{$('userSendForm').classList.remove('hidden');$('userMsgTo').value=message.sender_name;$('userMsgBody').focus();};
-    const del=document.createElement('button');del.type='button';del.textContent='Delete';del.onclick=async()=>{try{await supabaseRequest('/rest/v1/community_messages?id=eq.'+encodeURIComponent(message.id),{method:'DELETE'});cloudInbox=cloudInbox.filter(m=>m.id!==message.id);renderCloudInbox(userId,box);}catch(error){$('statusText').textContent='Could not delete global message: '+error.message;}};
+    const reply=document.createElement('button');reply.type='button';reply.textContent='Reply';reply.onclick=()=>{const adminMailbox=boxId==='adminMailbox',form=$(adminMailbox?'adminSendForm':'userSendForm'),to=$(adminMailbox?'adminMsgTo':'userMsgTo'),messageBody=$(adminMailbox?'adminMsgBody':'userMsgBody');form.classList.remove('hidden');to.value=message.sender_name;messageBody.focus();};
+    const del=document.createElement('button');del.type='button';del.textContent='Delete';del.onclick=async()=>{try{await supabaseRequest('/rest/v1/community_messages?id=eq.'+encodeURIComponent(message.id),{method:'DELETE'});cloudInbox=cloudInbox.filter(m=>m.id!==message.id);renderCloudInbox(userId,box,boxId);}catch(error){$('statusText').textContent='Could not delete global message: '+error.message;}};
     actions.append(reply,del);item.append(meta,body,actions);box.append(item);
   });
 }
 async function sendCloudMessage(sender,target,text){
   try{
-    const identity=await communityIdentity(sender);
+    const identity=sender==='ADMIN'?{id:supabaseSession?.user?.id,username:'ADMIN'}:await communityIdentity(sender);
+    if(!identity.id)throw new Error('Sign in before sending a message.');
     const profiles=await supabaseRequest('/rest/v1/community_profiles?select=user_id,username');
-    const recipient=(profiles||[]).find(profile=>profile.username.toLowerCase()===target.toLowerCase());
-    if(!recipient){$('statusText').textContent='Global message not sent: '+target+' has not opened the site while signed in to create a cloud profile.';return false;}
-    await supabaseRequest('/rest/v1/community_messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({sender_id:identity.id,recipient_id:recipient.user_id,sender_name:sender,recipient_name:recipient.username,body:text})});
-    $('statusText').textContent='Message sent globally to '+recipient.username+'.';
+    const isAdminTarget=target.toUpperCase()==='ADMIN';
+    if(isAdminTarget&&sender==='ADMIN'){ $('statusText').textContent='Admin cannot send a message to the shared Admin inbox.';return false; }
+    const recipient=isAdminTarget?null:(profiles||[]).find(profile=>profile.username.toLowerCase()===target.toLowerCase());
+    if(!isAdminTarget&&!recipient){$('statusText').textContent='Global message not sent: '+target+' has not created a cloud profile.';return false;}
+    await supabaseRequest('/rest/v1/community_messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({sender_id:identity.id,recipient_id:recipient?.user_id||null,sender_name:sender,recipient_name:isAdminTarget?'ADMIN':recipient.username,body:text})});
+    $('statusText').textContent='Message sent globally to '+(isAdminTarget?'ADMIN':recipient.username)+'.';
+    void updateCloudUnreadBadges();
     return true;
-  }catch(error){$('statusText').textContent='Global message failed: '+error.message+' Check anonymous sign-in and the community_messages policies in supabase.sql.';return false;}
+  }catch(error){$('statusText').textContent='Global message failed: '+error.message+' Check the migration and community_messages policies.';return false;}
 }
 $('userPanelBtn').addEventListener('click',()=>{setTimeout(()=>{const name=localStorage.getItem('booksForCamSignedIn');if(name)void loadCloudInbox(name,'userMailbox');},0);});
 $('adminPanelBtn').addEventListener('click',()=>{if(admin)setTimeout(()=>void loadCloudInbox('ADMIN','adminMailbox'),0);});
 void loadCloudNews();
-const activeUser=localStorage.getItem('booksForCamSignedIn');if(activeUser)void communityIdentity(activeUser).catch(()=>{});
+void loadGlobalBooks();void loadGlobalContributors();void loadGlobalGames();void incrementGlobalViews();
+const activeUser=localStorage.getItem('booksForCamSignedIn');if(activeUser&&supabaseSession?.access_token)void communityIdentity(activeUser).catch(()=>{});
 })();
 </script>
 <script>
