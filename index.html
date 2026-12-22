@@ -583,6 +583,7 @@ box.append(row);
  const SUPABASE_KEY='sb_publishable_IZEUKKpBA9HQYRMgyzUcZA_btkpMB6e';
 const SUPABASE_SESSION_KEY='anevSupabaseAnonymousSession';
 let supabaseSession=null;
+let supabaseSessionRefreshPromise=null;
 let globalScoresCache=null;
 try{supabaseSession=JSON.parse(localStorage.getItem(SUPABASE_SESSION_KEY)||'null');}catch{}
 async function supabaseRequest(path,options={},authenticated=true){
@@ -607,17 +608,22 @@ localStorage.setItem(SUPABASE_SESSION_KEY,JSON.stringify(supabaseSession));
 }
 async function ensureSupabaseSession(){
 if(supabaseSession?.access_token&&Number(supabaseSession.expires_at)>Math.floor(Date.now()/1000)+60)return supabaseSession;
+if(supabaseSessionRefreshPromise)return supabaseSessionRefreshPromise;
+supabaseSessionRefreshPromise=(async()=>{
 if(supabaseSession?.refresh_token){
 const refreshed=await supabaseRequest('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:supabaseSession.refresh_token})},false);
-if(!refreshed?.access_token||!refreshed?.user?.id)throw new Error('Supabase could not refresh this browser-bound account session.');
+if(!refreshed?.access_token||!refreshed?.user?.id)throw new Error('Supabase could not refresh this browser-bound account session. Sign in again if this is a password-based account.');
 saveSupabaseSession(refreshed);
 return supabaseSession;
 }
-if(supabaseSession)throw new Error('This browser-bound Supabase session has expired and cannot be refreshed. The username cannot recover it on another device.');
+if(supabaseSession)throw new Error('This browser-bound Supabase session has expired and cannot be refreshed. The username cannot recover an anonymous account on another device.');
 const fresh=await supabaseRequest('/auth/v1/signup',{method:'POST',body:JSON.stringify({data:{}})},false);
 if(!fresh?.access_token||!fresh?.user?.id)throw new Error('Anonymous sign-in did not return a session. Check that anonymous sign-ins are enabled.');
 saveSupabaseSession(fresh);
 return supabaseSession;
+})();
+try{return await supabaseSessionRefreshPromise;}
+finally{supabaseSessionRefreshPromise=null;}
 }
 async function ensureArcadePlayer(){
 await ensureSupabaseSession();
