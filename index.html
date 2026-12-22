@@ -747,20 +747,22 @@ try{
 if(action==='signup')await ensureSupabaseSession();
 const headers={apikey:SUPABASE_KEY,'Content-Type':'application/json'};
 if(action==='signup'&&supabaseSession?.access_token)headers.Authorization='Bearer '+supabaseSession.access_token;
-const response=await fetch(SUPABASE_URL+'/functions/v1/username-auth',{method:'POST',headers,body:JSON.stringify({action,username:name,password})});
+const response=await fetch(SUPABASE_URL+'/functions/v1/username-auth',{method:'POST',headers,body:JSON.stringify({action,username:name,password,...(action==='signup'?{signupCode}:{})})});
 const result=await response.json().catch(()=>null);
 if(!response.ok)throw new Error(result?.error||`Supabase returned ${response.status}`);
 if(!result?.session?.access_token||!result.session.user?.id)throw new Error('Supabase did not return a sign-in session.');
 saveSupabaseSession(result.session);
-if(action==='signup'){
- const claimed=await supabaseRequest('/rest/v1/rpc/community_claim_admin',{method:'POST',body:JSON.stringify({p_signup_code:signupCode})});
- if(claimed!==true)throw new Error('Supabase did not grant admin access.');
-}
 setSignedIn(name);
 event.target.reset();
 await refreshCloudAdminStatus();
 status.textContent=$('adminCloudRoleStatus').textContent;
-}catch(error){status.textContent='Admin '+(action==='signin'?'sign-in':'sign-up')+' failed: '+error.message;}
+}catch(error){
+const message=error?.message||'Unknown error';
+const networkHint=message==='Failed to fetch'
+?' The browser could not reach Supabase. Verify the project URL/key and network access. Deploy the username-auth Edge Function and confirm it handles CORS preflight (OPTIONS). Admin sign-up also requires anonymous sign-ins to be enabled.'
+:'';
+status.textContent='Admin '+(action==='signin'?'sign-in':'sign-up')+' failed: '+message+networkHint;
+}
 }
 $('adminSignUpForm').addEventListener('submit',event=>void submitAdminAuth(event,'signup','adminSignUpName','adminSignUpPassword'));
 $('adminSignInForm').addEventListener('submit',event=>void submitAdminAuth(event,'signin','adminSignInName','adminSignInPassword'));
