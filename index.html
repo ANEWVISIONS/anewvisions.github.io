@@ -184,7 +184,7 @@ This website is a hands-on milestone documenting what happens when theory meets 
 </section>
 <section id="adminSection" class="hidden">
 <h2>Admin Panel</h2>
-<div id="adminLoginForm" class="admin-card"><h3>Cloud Admin Access</h3><p>Admin username/password sign-in runs through a Supabase Edge Function. It uses a non-deliverable internal email identity, so there is no email-based password recovery. Admin tools remain locked until this identity is authorized in <code>public.app_admins</code>.</p><div id="adminAuthForms"><form id="adminSignInForm"><h3>Admin sign in</h3><input id="adminSignInName" autocomplete="username" minlength="3" maxlength="24" placeholder="Admin username" required><input id="adminSignInPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="Password" required><button type="submit">Sign in</button></form><form id="adminSignUpForm"><h3>Admin sign up</h3><input id="adminSignUpName" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose an admin username" required><input id="adminSignUpPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Choose a password (8+ characters)" required><button type="submit">Sign up</button></form></div><p id="adminAuthStatus" class="notice" aria-live="polite">Creating an account does not grant admin privileges.</p></div>
+<div id="adminLoginForm" class="admin-card"><h3>Cloud Admin Access</h3><p>Admin username/password accounts use the Supabase username-auth Edge Function. Admin sign-up requires the invitation code; admin sign-in requires only username and password.</p><div id="adminAuthForms"><form id="adminSignInForm"><h3>Admin sign in</h3><input id="adminSignInName" autocomplete="username" minlength="3" maxlength="24" placeholder="Admin username" required><input id="adminSignInPassword" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="Password" required><button type="submit">Sign in</button></form><form id="adminSignUpForm"><h3>Admin sign up</h3><input id="adminSignUpName" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose an admin username" required><input id="adminSignUpPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Choose a password (8+ characters)" required><input id="adminSignUpCode" type="password" autocomplete="off" minlength="13" maxlength="32" placeholder="Admin sign-up code" aria-label="Admin sign-up code" required><button type="submit">Sign up as admin</button></form></div><p id="adminAuthStatus" class="notice" aria-live="polite">The invitation code is checked by Supabase before admin access is granted.</p></div>
 <div id="adminTools" class="hidden">
  <p class="notice">Admin-managed books, contributors, requests, feedback, games, news, messages, and scores sync through Supabase.</p>
 <h3>Update Requests</h3><div id="updateRequestsInbox" class="mailbox-box"></div>
@@ -739,6 +739,8 @@ $('signInForm').addEventListener('submit',event=>void submitUsernameAuth(event,'
 async function submitAdminAuth(event,action,nameInputId,passwordInputId){
 event.preventDefault();
 const name=$(nameInputId).value.trim(),password=$(passwordInputId).value,status=$('adminAuthStatus');
+const signupCode=action==='signup'?$('adminSignUpCode').value.trim():'';
+if(action==='signup'&&!signupCode){status.textContent='Enter the admin sign-up code.';return;}
 if(name.length<3||name.length>24||!/^[\w.-]+$/.test(name)){status.textContent='Use a username 3–24 characters long with letters, numbers, dots, dashes, or underscores.';return;}
 if(password.length<8||password.length>128){status.textContent='Use a password between 8 and 128 characters.';return;}
 try{
@@ -750,6 +752,10 @@ const result=await response.json().catch(()=>null);
 if(!response.ok)throw new Error(result?.error||`Supabase returned ${response.status}`);
 if(!result?.session?.access_token||!result.session.user?.id)throw new Error('Supabase did not return a sign-in session.');
 saveSupabaseSession(result.session);
+if(action==='signup'){
+ const claimed=await supabaseRequest('/rest/v1/rpc/community_claim_admin',{method:'POST',body:JSON.stringify({p_signup_code:signupCode})});
+ if(claimed!==true)throw new Error('Supabase did not grant admin access.');
+}
 setSignedIn(name);
 event.target.reset();
 await refreshCloudAdminStatus();
@@ -1222,10 +1228,28 @@ const activeUser=localStorage.getItem('booksForCamSignedIn');if(activeUser&&supa
   }
   function stop() { clearInterval(timer); timer = 0; state = null; }
   function restart() { if (game) start(game); }
-  stage.addEventListener('click', event => { if (event.target.closest('[data-action="restart"]')) { restart(); return; } const cell = event.target.closest('[data-cell]'); if (cell && state) handleCell(Number(cell.dataset.cell), cell, event); const keyButton = event.target.closest('[data-key]'); if (keyButton) handleKey(keyButton.dataset.key); if (event.target.closest('[data-stock]')) drawStock(); });
+  stage.addEventListener('click', event => {
+    if (event.target.closest('[data-action="restart"]')) {
+      restart();
+      return;
+    }
+    const cell = event.target.closest('[data-cell]');
+    if (cell && state) handleCell(Number(cell.dataset.cell), event.target);
+    const keyButton = event.target.closest('[data-key]');
+    if (keyButton) handleKey(keyButton.dataset.key);
+    if (event.target.closest('[data-stock]')) drawStock();
+  });
   stage.addEventListener('contextmenu', event => { const cell = event.target.closest('[data-cell]'); if (game === 'mines' && cell) { event.preventDefault(); toggleFlag(Number(cell.dataset.cell)); } });
   window.addEventListener('keydown', event => { if (!game || document.getElementById('portedGame')?.classList.contains('hidden')) return; const key = event.key.toLowerCase(); if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key) && ['pacman','tetris','pong','2048','invaders'].includes(game)) event.preventDefault(); handleKey(key); });
-  function handleCell(index) { if (game === 'candy') candyClick(index); else if (game === 'chess') chessClick(index); else if (game === 'solitaire') solitaireClick(index); else if (game === 'mines') revealMine(index); else if (game === 'checkers') checkersClick(index); else if (game === 'battleship') fireAt(index); else if (game === 'poker') pokerClick(index); }
+  function handleCell(index, target) {
+    if (game === 'candy') candyClick(index);
+    else if (game === 'chess') chessClick(index);
+    else if (game === 'solitaire') solitaireClick(index, target);
+    else if (game === 'mines') revealMine(index);
+    else if (game === 'checkers') checkersClick(index);
+    else if (game === 'battleship') fireAt(index);
+    else if (game === 'poker') pokerClick(index);
+  }
   function initCandy() { state = { board:Array.from({length:64},()=>rand(6)), selected:null, score:0 }; setStatus('Swap adjacent candies to match three.'); }
   function drawCandy() { $('#pgInfo').textContent=`Score: ${state.score}`; $('#pgBoard').innerHTML=grid(8,8,i=>buttonCell(colors[state.board[i]],i,'candy-cell')); }
   function candyClick(i) { if(state.selected===null){state.selected=i;draw();return;}const a=state.selected,adjacent=Math.abs(a-i)===8||(Math.floor(a/8)===Math.floor(i/8)&&Math.abs(a-i)===1);if(adjacent){[state.board[a],state.board[i]]=[state.board[i],state.board[a]];const matched=new Set();for(let p=0;p<64;p++){const x=p%8,y=Math.floor(p/8),v=state.board[p];if(x<6&&v===state.board[p+1]&&v===state.board[p+2]){matched.add(p);matched.add(p+1);matched.add(p+2);}if(y<6&&v===state.board[p+8]&&v===state.board[p+16]){matched.add(p);matched.add(p+8);matched.add(p+16);}}if(matched.size){matched.forEach(p=>state.board[p]=null);state.score+=matched.size*10;window.recordArcadeHighScore?.('Candy Crush',state.score);for(let c=0;c<8;c++){let vals=[];for(let r=7;r>=0;r--)if(state.board[r*8+c]!==null)vals.push(state.board[r*8+c]);while(vals.length<8)vals.push(rand(6));for(let r=7;r>=0;r--)state.board[r*8+c]=vals[7-r];}setStatus(`Nice match! +${matched.size*10} points.`);}else[state.board[a],state.board[i]]=[state.board[i],state.board[a]];}state.selected=null;draw();}
@@ -1244,7 +1268,38 @@ const activeUser=localStorage.getItem('booksForCamSignedIn');if(activeUser&&supa
   const rankName=r=>r===1?'A':r===11?'J':r===12?'Q':r===13?'K':r;
   function drawSolitaire(){const cols=state.cols;$('#pgInfo').textContent=`Stock ${state.stock.length} · Moves ${state.moves}`;let out='<div class="sol-top"><button data-stock>Draw stock</button><span class="sol-waste">'+(state.waste.length?rankName(state.waste.at(-1).r)+suits[state.waste.at(-1).s]:'Waste')+'</span></div><div class="sol-cols">';cols.forEach((col,c)=>{out+=`<button class="sol-col" data-cell="${c}">`+(col.length?col.map((card,j)=>`<span class="sol-card ${card.up?'up':''} ${state.selected&&state.selected.c===c&&state.selected.i===j?'chosen':''}" data-card="${c},${j}">${card.up?rankName(card.r)+suits[card.s]:'▧'}</span>`).join(''):'Empty')+'</button>';});$('#pgBoard').innerHTML=out+'</div>';}
   function drawStock(){if(game!=='solitaire')return;if(state.stock.length){const c=state.stock.pop();c.up=true;state.waste.push(c);}else if(state.waste.length)state.stock=state.waste.splice(0).reverse().map(c=>({...c,up:false}));state.moves++;draw();}
-  function solitaireClick(i,el){const cardEl=el.closest('[data-card]');if(cardEl){const[c,j]=cardEl.dataset.card.split(',').map(Number);if(!state.selected){if(state.cols[c][j].up)state.selected={c,i:j};}else{const src=state.selected,card=state.cols[src.c][src.i],dest=state.cols[c],top=dest.at(-1);if(c!==src.c&&((!top&&card.r===13)||(top&&top.up&&((top.s%2)!==(card.s%2))&&top.r===card.r+1))){const moved=state.cols[src.c].splice(src.i);dest.push(...moved);if(state.cols[src.c].length)state.cols[src.c].at(-1).up=true;state.moves++;}state.selected=null;}}else if(state.selected){const dest=state.cols[i],card=state.cols[state.selected.c][state.selected.i];if(!dest.length&&card.r===13){dest.push(...state.cols[state.selected.c].splice(state.selected.i));state.moves++;}state.selected=null;}draw();}
+     function solitaireClick(columnIndex, target) {
+     const cardElement = target?.closest('[data-card]');
+     if (cardElement) {
+       const [column, cardIndex] = cardElement.dataset.card.split(',').map(Number);
+       if (!state.selected) {
+         if (state.cols[column][cardIndex].up) state.selected = { c: column, i: cardIndex };
+       } else {
+         const source = state.selected;
+         const card = state.cols[source.c][source.i];
+         const destination = state.cols[column];
+         const top = destination.at(-1);
+         const canPlace = (!top && card.r === 13) ||
+           (top?.up && (top.s % 2) !== (card.s % 2) && top.r === card.r + 1);
+         if (column !== source.c && canPlace) {
+           const moved = state.cols[source.c].splice(source.i);
+           destination.push(...moved);
+           if (state.cols[source.c].length) state.cols[source.c].at(-1).up = true;
+           state.moves++;
+         }
+         state.selected = null;
+       }
+     } else if (state.selected) {
+       const destination = state.cols[columnIndex];
+       const card = state.cols[state.selected.c][state.selected.i];
+       if (!destination.length && card.r === 13) {
+         destination.push(...state.cols[state.selected.c].splice(state.selected.i));
+         state.moves++;
+       }
+       state.selected = null;
+     }
+     draw();
+   }
   function initMines(){const bombs=new Set();while(bombs.size<10)bombs.add(rand(64));state={bombs,revealed:new Set(),flags:new Set(),over:false};setStatus('Reveal every safe square. Right-click or use Flag mode.');$('#pgMobile').innerHTML='<button data-key="flag">🚩 Flag mode</button>';}
   function drawMines(){$('#pgInfo').textContent=`Flags: ${state.flags.size}/10`;$('#pgBoard').innerHTML=grid(8,8,i=>{let n=0,r=i>>3,c=i%8;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(r+dr>=0&&r+dr<8&&c+dc>=0&&c+dc<8&&state.bombs.has((r+dr)*8+c+dc))n++;const label=state.flags.has(i)?'🚩':state.revealed.has(i)?(state.bombs.has(i)?'💣':n||''):'';return buttonCell(label,i,state.revealed.has(i)?'revealed':'mine-cell');});}
   function toggleFlag(i){if(state.over||state.revealed.has(i))return;if(state.flags.has(i))state.flags.delete(i);else state.flags.add(i);draw();}
@@ -1259,7 +1314,36 @@ const activeUser=localStorage.getItem('booksForCamSignedIn');if(activeUser&&supa
   function initPoker(){state={cards:[],selected:new Set(),phase:'deal'};newPokerHand();}
   function newPokerHand(){const deck=[];for(const s of suits)for(let r=1;r<=13;r++)deck.push({s,r});deck.sort(()=>Math.random()-.5);state.cards=deck.slice(0,5);state.selected.clear();state.phase='draw';setStatus('Select up to three cards, then Draw.');}
   function pokerRank(){const vals=state.cards.map(c=>c.r===1?14:c.r).sort((a,b)=>a-b),counts={};vals.forEach(v=>counts[v]=(counts[v]||0)+1);const same=Object.values(counts).sort((a,b)=>b-a),flush=state.cards.every(c=>c.s===state.cards[0].s),straight=vals.every((v,i)=>i===0||v===vals[i-1]+1)||vals.join(',')==='2,3,4,5,14';if(straight&&flush)return'Straight flush';if(same[0]===4)return'Four of a kind';if(same[0]===3&&same[1]===2)return'Full house';if(flush)return'Flush';if(straight)return'Straight';if(same[0]===3)return'Three of a kind';if(same[0]===2&&same[1]===2)return'Two pair';if(same[0]===2)return'Pair';return'High card';}
-  function drawPoker(){$('#pgInfo').textContent=state.phase==='showdown'?pokerRank():'Choose discards';$('#pgBoard').innerHTML='<div class="poker-hand">'+state.cards.map((c,i)=>`<button class="playing-card ${state.selected.has(i)?'chosen':''}" data-cell="${i}">${rankName(c.r)}${suits[c.s]}</button>`).join('')+'</div><button id="pokerDraw">'+(state.phase==='showdown'?'Deal again':'Draw')+'</button>';$('#pokerDraw').onclick=()=>{if(state.phase==='showdown')newPokerHand();else{if(state.selected.size>3)return;const d=[];for(const s of suits)for(let r=1;r<=13;r++)d.push({s,r});d.sort(()=>Math.random()-.5);let n=0;state.cards=state.cards.map((c,i)=>state.selected.has(i)?d[n++]:c);state.selected.clear();state.phase='showdown';setStatus('Your hand: '+pokerRank()+'.');draw();}};}
+  function drawPoker() {
+    $('#pgInfo').textContent = state.phase === 'showdown' ? pokerRank() : 'Choose discards';
+    $('#pgBoard').innerHTML = '<div class="poker-hand">' + state.cards.map((card, index) =>
+      `<button class="playing-card ${state.selected.has(index) ? 'chosen' : ''}" data-cell="${index}">${rankName(card.r)}${suits[card.s]}</button>`
+    ).join('') + '</div><button id="pokerDraw">' +
+      (state.phase === 'showdown' ? 'Deal again' : 'Draw') + '</button>';
+    $('#pokerDraw').onclick = () => {
+      if (state.phase === 'showdown') {
+        newPokerHand();
+        draw();
+        return;
+      }
+      const remaining = state.cards.filter((_, index) => !state.selected.has(index));
+      const deck = [];
+      for (let suit = 0; suit < suits.length; suit++) {
+        for (let rank = 1; rank <= 13; rank++) {
+          if (!remaining.some(card => card.s === suit && card.r === rank)) deck.push({ s: suit, r: rank });
+        }
+      }
+      deck.sort(() => Math.random() - 0.5);
+      let nextCard = 0;
+      state.cards = state.cards.map((card, index) =>
+        state.selected.has(index) ? deck[nextCard++] : card
+      );
+      state.selected.clear();
+      state.phase = 'showdown';
+      setStatus('Your hand: ' + pokerRank() + '.');
+      draw();
+    };
+  }
   function pokerClick(i){if(state.phase!=='draw')return;if(state.selected.has(i))state.selected.delete(i);else if(state.selected.size<3)state.selected.add(i);draw();}
   function initInvaders(){state={ship:210,bullets:[],aliens:Array.from({length:18},(_,i)=>({x:25+(i%6)*62,y:40+Math.floor(i/6)*34,alive:true})),score:0,dir:1,over:false};setStatus('Move with arrows or A-D and fire with Space or Fire.');$('#pgMobile').innerHTML='<button data-key="arrowleft">◀</button><button data-key="fire">Fire</button><button data-key="arrowright">▶</button>';timer=setInterval(tickInvaders,45);}
   function drawInvaders(){const b=$('#pgBoard');b.innerHTML='<canvas class="pg-canvas" id="pgCanvas" width="420" height="420"></canvas>';const c=$('#pgCanvas').getContext('2d');c.fillStyle='#080d24';c.fillRect(0,0,420,420);c.fillStyle='#6ef';state.aliens.forEach(a=>{if(a.alive)c.fillRect(a.x,a.y,26,18);});c.fillStyle='#5f5';c.fillRect(state.ship,380,38,17);c.fillStyle='#fff';state.bullets.forEach(y=>c.fillRect(state.ship+17,y,4,9));c.fillText('Score '+state.score,12,410);}
@@ -1283,7 +1367,74 @@ const activeUser=localStorage.getItem('booksForCamSignedIn');if(activeUser&&supa
 })();
 </script>
 <template id="snakeStandalone"><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#171717;color:#fff;font:16px system-ui;text-align:center;padding:20px}canvas{width:min(90vw,400px);background:#000;border:3px solid #555}</style></head><body><h1>Snake</h1><p>Arrow keys or WASD to move. Press Space to restart.</p><canvas id="c" width="400" height="400"></canvas><script>const c=document.querySelector('#c'),x=c.getContext('2d'),size=20;let snake,food,dx,dy,score,over,timer;function reset(){snake=[{x:10,y:10},{x:10,y:11},{x:10,y:12}];food={x:5,y:5};dx=0;dy=-1;score=0;over=false;clearInterval(timer);timer=setInterval(tick,110)}function tick(){if(over)return;const h={x:snake[0].x+dx,y:snake[0].y+dy};if(h.x<0||h.y<0||h.x>=20||h.y>=20||snake.some(p=>p.x===h.x&&p.y===h.y)){over=true;return}snake.unshift(h);if(h.x===food.x&&h.y===food.y){score++;do{food={x:Math.random()*20|0,y:Math.random()*20|0}}while(snake.some(p=>p.x===food.x&&p.y===food.y))}else snake.pop();draw()}function draw(){x.fillStyle='#000';x.fillRect(0,0,400,400);x.fillStyle='#f44';x.fillRect(food.x*size,food.y*size,18,18);x.fillStyle='#3d8';snake.forEach(p=>x.fillRect(p.x*size,p.y*size,18,18));x.fillStyle='white';x.fillText('Score: '+score,8,16);if(over)x.fillText('GAME OVER — press Space',130,200)}addEventListener('keydown',e=>{let k=e.key.toLowerCase(),m={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(k===' '&&over){reset();return}if(m[k]&&m[k][0]!==-dx&&m[k][1]!==-dy)[dx,dy]=m[k]});reset();</script></body></html></template>
-<template id="cookieStandalone"><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;background:#2c1e16;color:#ffe4c4;text-align:center;padding:20px}button{padding:10px 16px;margin:6px;cursor:pointer}#cookie{font-size:100px;cursor:pointer}.upgrade{display:block;max-width:380px;margin:8px auto}</style></head><body><h1>Cookie Clicker</h1><h2 id="count">0 cookies</h2><p id="rate">per second: 0</p><div id="cookie">🍪</div><div id="store"></div><button id="reset">Reset Save</button><script>let cookies=0;const upgrades=[{name:'Cursor',cost:15,cps:.2,count:0},{name:'Grandma',cost:100,cps:1,count:0},{name:'Farm',cost:1100,cps:8,count:0}];function render(){document.querySelector('#count').textContent=Math.floor(cookies)+' cookies';document.querySelector('#rate').textContent='per second: '+upgrades.reduce((n,u)=>n+u.cps*u.count,0).toFixed(1);document.querySelector('#store').innerHTML=upgrades.map((u,i)=>'<button class="upgrade" data-i="'+i+'">'+u.name+' · '+u.cost+' cookies · owned '+u.count+'</button>').join('')}document.querySelector('#cookie').onclick=()=>{cookies++;render()};document.querySelector('#store').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const u=upgrades[i];if(cookies>=u.cost){cookies-=u.cost;u.count++;u.cost=Math.floor(u.cost*1.15);render()}};document.querySelector('#reset').onclick=()=>{cookies=0;upgrades.forEach(u=>{u.count=0;u.cost=Math.floor(u.cost/(1.15**u.count))});render()};setInterval(()=>{cookies+=upgrades.reduce((n,u)=>n+u.cps*u.count,0)/10;render()},100);render();</script></body></html></template>
+<template id="cookieStandalone"><!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { font: 16px system-ui; background: #2c1e16; color: #ffe4c4; text-align: center; padding: 20px; }
+    button { padding: 10px 16px; margin: 6px; cursor: pointer; }
+    #cookie { font-size: 100px; cursor: pointer; }
+    .upgrade { display: block; max-width: 380px; margin: 8px auto; }
+  </style>
+</head>
+<body>
+  <h1>Cookie Clicker</h1>
+  <h2 id="count">0 cookies</h2>
+  <p id="rate">per second: 0</p>
+  <div id="cookie">🍪</div>
+  <div id="store"></div>
+  <button id="reset">Reset Save</button>
+  <script>
+    let cookies = 0;
+    const upgrades = [
+      { name: 'Cursor', baseCost: 15, cost: 15, cps: 0.2, count: 0 },
+      { name: 'Grandma', baseCost: 100, cost: 100, cps: 1, count: 0 },
+      { name: 'Farm', baseCost: 1100, cost: 1100, cps: 8, count: 0 }
+    ];
+
+    function render() {
+      document.querySelector('#count').textContent = Math.floor(cookies) + ' cookies';
+      const rate = upgrades.reduce((total, upgrade) => total + upgrade.cps * upgrade.count, 0);
+      document.querySelector('#rate').textContent = 'per second: ' + rate.toFixed(1);
+      document.querySelector('#store').innerHTML = upgrades.map((upgrade, index) =>
+        '<button class="upgrade" data-i="' + index + '">' + upgrade.name + ' · ' +
+        upgrade.cost + ' cookies · owned ' + upgrade.count + '</button>'
+      ).join('');
+    }
+
+    document.querySelector('#cookie').onclick = () => {
+      cookies++;
+      render();
+    };
+    document.querySelector('#store').onclick = event => {
+      const index = event.target.closest('[data-i]')?.dataset.i;
+      if (index === undefined) return;
+      const upgrade = upgrades[Number(index)];
+      if (cookies >= upgrade.cost) {
+        cookies -= upgrade.cost;
+        upgrade.count++;
+        upgrade.cost = Math.floor(upgrade.cost * 1.15);
+        render();
+      }
+    };
+    document.querySelector('#reset').onclick = () => {
+      cookies = 0;
+      upgrades.forEach(upgrade => {
+        upgrade.count = 0;
+        upgrade.cost = upgrade.baseCost;
+      });
+      render();
+    };
+    setInterval(() => {
+      cookies += upgrades.reduce((total, upgrade) => total + upgrade.cps * upgrade.count, 0) / 10;
+      render();
+    }, 100);
+    render();
+  </script>
+</body>
+</html></template>
 <template id="dinoStandalone"><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px monospace;text-align:center;padding:20px;background:#f7f7f7}canvas{max-width:100%;background:#fff;border-bottom:2px solid #555}</style></head><body><h1>Chrome Dino</h1><p>Space / Up to jump, Down to duck. Tap to jump.</p><canvas id="c" width="800" height="250"></canvas><script>const c=document.querySelector('#c'),x=c.getContext('2d');let y=200,vy=0,obs=[],score=0,over=false,duck=false;function reset(){y=200;vy=0;obs=[];score=0;over=false;requestAnimationFrame(loop)}function jump(){if(over){reset();return}if(y>=200)vy=-12}addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='ArrowDown')duck=true});addEventListener('keyup',e=>{if(e.code==='ArrowDown')duck=false});c.onclick=jump;function loop(){if(over)return;x.clearRect(0,0,800,250);vy+=.6;y=Math.min(200,y+vy);if(y===200)vy=0;if(Math.random()<.018)obs.push({x:800});obs.forEach(o=>o.x-=6);obs=obs.filter(o=>o.x>-30);x.fillStyle='#555';x.fillRect(50,y+(duck?20:0),duck?52:35,duck?24:44);obs.forEach(o=>x.fillRect(o.x,210,20,40));if(obs.some(o=>o.x<82&&o.x+20>50&&y+44>210)){over=true;x.fillText('Game over — press Space to restart',300,120)}score++;x.fillText('Score '+Math.floor(score/10),700,25);requestAnimationFrame(loop)}loop();</script></body></html></template>
 <script>
 (() => {
